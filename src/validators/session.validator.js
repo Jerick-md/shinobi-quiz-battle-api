@@ -8,11 +8,10 @@ const validate = (req, res, next) => {
   const errors = validationResult(req);
 
   if (!errors.isEmpty()) {
-    throw badRequest(
-      'VALIDATION_FAILED',
-      'Please check the submitted data.',
-      errors.array()
-    );
+    // Only the field and the message go back. Never the submitted value:
+    // for a password field it would send the password back to the caller.
+    const details = errors.array().map((e) => ({ path: e.path, msg: e.msg }));
+    throw badRequest('VALIDATION_FAILED', 'Please check the submitted data.', details);
   }
 
   next();
