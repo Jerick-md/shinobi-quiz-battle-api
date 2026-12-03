@@ -2,12 +2,18 @@
 // Values come from .env - nothing secret is written in this file.
 const env = require('./env');
 
+const connection = env.db.url
+  ? { use_env_variable: 'DATABASE_URL' }
+  : {
+      username: env.db.user,
+      password: env.db.password,
+      database: env.nodeEnv === 'test' ? `${env.db.name}_test` : env.db.name,
+      host: env.db.host,
+      port: env.db.port,
+    };
+
 const settings = {
-  username: env.db.user,
-  password: env.db.password,
-  database: env.db.name,
-  host: env.db.host,
-  port: env.db.port,
+  ...connection,
   dialect: 'postgres',
   logging: false,
   // Track seeders in a table, the same way migrations are tracked,

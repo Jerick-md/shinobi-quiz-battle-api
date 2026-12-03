@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <title>Shinobi Quiz Battle use cases</title>
+  <desc>Players join and answer games, hosts run sessions, admins manage accounts, and the Library Hub reads results.</desc>
+  <style>text{font:16px Arial;fill:#172033}.actor{fill:#fff;stroke:#334155;stroke-width:2}.use{fill:#e9f2ff;stroke:#3973ac;stroke-width:2}.edge{stroke:#64748b;stroke-width:2}</style>
+  <rect x="260" y="35" width="600" height="450" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="560" y="65" text-anchor="middle" font-weight="bold">Shinobi Quiz Battle API</text>
+  <circle class="actor" cx="105" cy="145" r="20"/><path class="edge" d="M105 165v55m-25-35h50m-25 35-25 40m25-40 25 40"/>
+  <text x="105" y="285" text-anchor="middle">Player</text>
+  <circle class="actor" cx="105" cy="340" r="20"/><path class="edge" d="M105 360v55m-25-35h50m-25 35-25 40m25-40 25 40"/>
+  <text x="105" y="480" text-anchor="middle">Host</text>
+  <circle class="actor" cx="830" cy="145" r="20"/><path class="edge" d="M830 165v55m-25-35h50m-25 35-25 40m25-40 25 40"/>
+  <text x="830" y="285" text-anchor="middle">Admin</text>
+  <circle class="actor" cx="830" cy="340" r="20"/><path class="edge" d="M830 360v55m-25-35h50m-25 35-25 40m25-40 25 40"/>
+  <text x="830" y="480" text-anchor="middle">Library Hub</text>
+  <ellipse class="use" cx="465" cy="130" rx="145" ry="33"/><text x="465" y="136" text-anchor="middle">Register, log in, view profile</text>
+  <ellipse class="use" cx="465" cy="210" rx="145" ry="33"/><text x="465" y="216" text-anchor="middle">Join and answer a quiz</text>
+  <ellipse class="use" cx="465" cy="290" rx="145" ry="33"/><text x="465" y="296" text-anchor="middle">Create and run a session</text>
+  <ellipse class="use" cx="465" cy="370" rx="145" ry="33"/><text x="465" y="376" text-anchor="middle">Manage accounts and roles</text>
+  <ellipse class="use" cx="465" cy="445" rx="145" ry="27"/><text x="465" y="451" text-anchor="middle">Read finished-game results</text>
+  <path class="edge" d="M130 160 325 130M130 170 325 210M130 355 325 290M810 160 605 370M810 355 610 445"/>
+</svg>

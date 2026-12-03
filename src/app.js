@@ -1,6 +1,7 @@
 // Builds the Express app. Does NOT start listening - server.js does that.
 const express = require('express');
 const morgan = require('morgan');
+const cors = require('cors');
 const env = require('./config/env');
 const routes = require('./routes');
 const notFound = require('./middlewares/not-found');
@@ -9,6 +10,7 @@ const errorHandler = require('./middlewares/error-handler');
 const app = express();
 
 // Middleware runs in this order for every request.
+app.use(cors({ origin: env.corsOrigins }));
 if (env.nodeEnv !== 'test') app.use(morgan('dev'));   // 1. one log line per request
 app.use(express.json());                              // 2. turn the JSON body into req.body
 

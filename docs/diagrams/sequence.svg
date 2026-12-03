@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+  <title>Answer submission sequence</title>
+  <desc>Authenticated player submits a choice; API verifies the active session and player, calculates correctness, stores the answer, and returns completion state.</desc>
+  <style>text{font:15px Arial;fill:#172033}.head{fill:#e9f2ff;stroke:#3973ac;stroke-width:2}.life{stroke:#94a3b8;stroke-dasharray:6 6}.msg{stroke:#334155;stroke-width:2;marker-end:url(#arr)}</style>
+  <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 9 3 0 6" fill="none" stroke="#334155"/></marker></defs>
+  <rect class="head" x="35" y="35" width="150" height="52" rx="8"/><text x="110" y="67" text-anchor="middle">Player client</text>
+  <rect class="head" x="275" y="35" width="180" height="52" rx="8"/><text x="365" y="67" text-anchor="middle">Express API</text>
+  <rect class="head" x="535" y="35" width="180" height="52" rx="8"/><text x="625" y="67" text-anchor="middle">Gameplay service</text>
+  <rect class="head" x="795" y="35" width="165" height="52" rx="8"/><text x="877" y="67" text-anchor="middle">PostgreSQL</text>
+  <path class="life" d="M110 87v475M365 87v475M625 87v475M877 87v475"/>
+  <path class="msg" d="M110 135h255"/><text x="235" y="125" text-anchor="middle">POST answer + bearer token</text>
+  <path class="msg" d="M365 185h260"/><text x="495" y="175" text-anchor="middle">validate token and body</text>
+  <path class="msg" d="M625 235h252"/><text x="750" y="225" text-anchor="middle">load active game, player, question</text>
+  <path class="msg" d="M877 285H625"/><text x="750" y="275" text-anchor="middle">question and prior answers</text>
+  <path class="msg" d="M625 340h252"/><text x="750" y="330" text-anchor="middle">store server-calculated answer</text>
+  <path class="msg" d="M877 390H625"/><text x="750" y="380" text-anchor="middle">answer and question counts</text>
+  <path class="msg" d="M625 445H365"/><text x="495" y="435" text-anchor="middle">accepted and completion state</text>
+  <path class="msg" d="M365 500H110"/><text x="235" y="490" text-anchor="middle">201 response</text>
+</svg>

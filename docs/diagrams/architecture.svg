@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+  <title>Shinobi Quiz Battle API architecture</title>
+  <desc>Clients use a secured Express API whose domain services and repositories persist data in PostgreSQL; the Hub reads protected results.</desc>
+  <style>text{font:15px Arial;fill:#172033}.box{fill:#e9f2ff;stroke:#3973ac;stroke-width:2}.db{fill:#e8f7ed;stroke:#26834a;stroke-width:2}.line{stroke:#475569;stroke-width:2;marker-end:url(#arr)}</style>
+  <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 9 3 0 6" fill="none" stroke="#475569"/></marker></defs>
+  <rect class="box" x="40" y="90" width="180" height="95" rx="12"/><text x="130" y="125" text-anchor="middle">Player / Host / Admin</text><text x="130" y="151" text-anchor="middle">Browser or client</text>
+  <rect class="box" x="275" y="55" width="220" height="165" rx="12"/><text x="385" y="86" text-anchor="middle" font-weight="bold">Express middleware</text><text x="385" y="116" text-anchor="middle">CORS, JSON parser</text><text x="385" y="145" text-anchor="middle">JWT and role guards</text><text x="385" y="174" text-anchor="middle">Request validation</text>
+  <rect class="box" x="550" y="55" width="190" height="165" rx="12"/><text x="645" y="87" text-anchor="middle" font-weight="bold">Application layers</text><text x="645" y="118" text-anchor="middle">Routes and controllers</text><text x="645" y="147" text-anchor="middle">Domain services</text><text x="645" y="176" text-anchor="middle">Repositories and models</text>
+  <rect class="db" x="790" y="75" width="170" height="125" rx="12"/><text x="875" y="112" text-anchor="middle" font-weight="bold">PostgreSQL</text><text x="875" y="140" text-anchor="middle">Users, quizzes, sessions</text><text x="875" y="168" text-anchor="middle">Answers and results</text>
+  <rect class="box" x="275" y="345" width="220" height="100" rx="12"/><text x="385" y="383" text-anchor="middle" font-weight="bold">Swagger UI</text><text x="385" y="411" text-anchor="middle">OpenAPI contract</text>
+  <rect class="box" x="550" y="345" width="190" height="100" rx="12"/><text x="645" y="383" text-anchor="middle" font-weight="bold">Library Game Hub</text><text x="645" y="411" text-anchor="middle">X-Hub-Key /results</text>
+  <path class="line" d="M220 137h55M495 137h55M740 137h50M495 395h55M645 345V220"/>
+  <text x="385" y="275" text-anchor="middle">/api/v1/openapi.json and /api/v1/docs/</text>
+</svg>

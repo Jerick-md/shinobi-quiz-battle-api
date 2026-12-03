@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="680" viewBox="0 0 760 680">
+  <title>Game activity flow</title>
+  <desc>Host opens a session, players join and answer each question, then the host closes the session and results become available.</desc>
+  <style>text{font:15px Arial;fill:#172033}.step{fill:#e9f2ff;stroke:#3973ac;stroke-width:2}.decision{fill:#fff4d6;stroke:#b7791f;stroke-width:2}.line{stroke:#475569;stroke-width:2;marker-end:url(#arr)}</style>
+  <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 9 3 0 6" fill="none" stroke="#475569"/></marker></defs>
+  <ellipse cx="380" cy="45" rx="44" ry="24" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="380" y="50" text-anchor="middle">Start</text>
+  <rect class="step" x="255" y="95" width="250" height="52" rx="12"/><text x="380" y="127" text-anchor="middle">Host creates a waiting session</text>
+  <rect class="step" x="255" y="175" width="250" height="52" rx="12"/><text x="380" y="207" text-anchor="middle">Players join with the code</text>
+  <rect class="step" x="255" y="255" width="250" height="52" rx="12"/><text x="380" y="287" text-anchor="middle">Host activates the session</text>
+  <rect class="step" x="255" y="335" width="250" height="52" rx="12"/><text x="380" y="367" text-anchor="middle">Player answers a question</text>
+  <path class="decision" d="M380 410 475 465 380 520 285 465z"/><text x="380" y="460" text-anchor="middle">More questions</text><text x="380" y="480" text-anchor="middle">to answer?</text>
+  <rect class="step" x="255" y="555" width="250" height="52" rx="12"/><text x="380" y="587" text-anchor="middle">Host closes the session</text>
+  <ellipse cx="380" cy="645" rx="105" ry="25" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="380" y="650" text-anchor="middle">Hub results are available</text>
+  <path class="line" d="M380 69v26M380 147v28M380 227v28M380 307v28M380 387v23M380 520v35M380 607v13"/>
+  <path class="line" d="M285 465H165V360h90"/>
+  <text x="210" y="450">Yes</text><text x="395" y="540">No</text>
+</svg>
