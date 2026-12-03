@@ -1,8 +1,29 @@
 
 'use strict';
 
-const { body, param, validationResult } = require('express-validator');
+const { body, param, query, validationResult } = require('express-validator');
 const { badRequest } = require('../errors/app-error');
+const { pageRules, sortRules } = require('./list.validator');
+
+const validateQuestionSetList = [
+  ...pageRules,
+  ...sortRules(['questionSetId', 'title', 'subject']),
+  query('q')
+    .optional()
+    .isString()
+    .withMessage('q must be a search string.')
+    .bail()
+    .trim()
+    .isLength({ max: 100 })
+    .withMessage('q must not exceed 100 characters.'),
+];
+
+const validateIncludeQuestions = [
+  query('include')
+    .optional()
+    .isIn(['questions'])
+    .withMessage('include must be questions.'),
+];
 
 // Validate question set ID in URL parameters
 const validateQuestionSetId = [
@@ -104,6 +125,8 @@ function checkValidation(req, res, next) {
 }
 
 module.exports = {
+  validateQuestionSetList,
+  validateIncludeQuestions,
   validateQuestionSetId,
   validateCreateQuestionSet,
   validateUpdateQuestionSet,

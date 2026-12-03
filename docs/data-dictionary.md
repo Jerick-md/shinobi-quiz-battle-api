@@ -41,8 +41,9 @@ Generated from the database by `npm run docs:dictionary` on 2026-12-03, then des
 
 | Column | Type | Null | Default | Keys and rules | Description |
 |---|---|---|---|---|---|
-| `questionId` | integer | no |  | ; PK | Unique identifier for a question. |
+| `questionId` | integer | no | auto number | ; PK | Unique identifier for a question. |
 | `questionSetId` | integer | no |  | ; FK FOREIGN KEY ("questionSetId") REFERENCES "QuestionSet"("questionSetId") ON UPDATE CASCADE ON DELETE CASCADE | Set that contains this question. |
+| `position` | integer | no |  | ; UNIQUE (uq_question_set_position) | Server-assigned display order within the question set. |
 | `text` | text | no |  |  | Question prompt shown to players. |
 | `type` | character varying(30) | no |  |  | Question format, such as multiple-choice. |
 | `correctIndex` | integer | no |  |  | Zero-based index of the correct option; never sent to players. |
@@ -57,6 +58,7 @@ Generated from the database by `npm run docs:dictionary` on 2026-12-03, then des
 | `hostId` | integer | no |  | ; FK FOREIGN KEY ("hostId") REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE | Host account that owns the set. |
 | `title` | character varying(100) | no |  |  | Display title for the quiz. |
 | `subject` | character varying(100) | no |  |  | Topic covered by the quiz. |
+| `coverImage` | character varying(255) | yes |  |  | Public path to the uploaded cover image, when present. |
 
 ### `RewardObject`
 
