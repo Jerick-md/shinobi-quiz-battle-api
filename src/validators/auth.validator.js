@@ -10,8 +10,8 @@ const registerRules = [
     .isString()
     .withMessage('School ID must be text.')
     .trim()
-    .matches(/^[0-9]{8}$/)
-    .withMessage('School ID must contain exactly 8 digits.'),
+    .matches(/^(?:[0-9]{8}|[0-9]{4}-[0-9]{4})$/)
+    .withMessage('School ID must contain 8 digits, with an optional hyphen after the fourth digit.'),
 
   body('full_name')
     .isString()
@@ -51,6 +51,9 @@ const loginRules = [
     .isString()
     .withMessage('School ID must be text.')
     .trim()
+    .matches(/^(?:[0-9]{8}|[0-9]{4}-[0-9]{4})$/)
+    .withMessage('School ID must contain 8 digits, with an optional hyphen after the fourth digit.')
+    .bail()
     .notEmpty()
     .withMessage('School ID is required.'),
 

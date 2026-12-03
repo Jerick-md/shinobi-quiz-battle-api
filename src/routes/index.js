@@ -1,8 +1,11 @@
 // The single place that maps URLs to route files.
 const { Router } = require('express');
 const currentUser = require('../middlewares/current-user');
+const docsRoutes = require('./docs.routes');
 
 const router = Router();
+
+router.use('/', docsRoutes);
 
 // Hub Contract endpoints: open to everyone, so they come before currentUser.
 router.use('/health', require('./health.routes'));

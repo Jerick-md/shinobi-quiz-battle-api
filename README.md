@@ -3,6 +3,7 @@
 Backend API for ** Shinobi Quiz Battle **, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
+- Live API: pending Render deployment
 - Developer: Jerick T.  Comedia (Jerick-md), BSCS 3-1
 - Group and game concept: Group 2
 
@@ -16,6 +17,10 @@ This is my own build of my group's game concept. Every commit in this repository
 | Web framework | Express 5 |
 | Database | PostgreSQL 16 or newer |
 | ORM and migrations | Sequelize 6 with sequelize-cli |
+
+## API documentation
+
+The OpenAPI contract is available at `/api/v1/openapi.json`; interactive Swagger UI is at `/api/v1/docs/`. The generated [API reference](docs/api-reference.md) and [data dictionary](docs/data-dictionary.md) are in `docs/`.
 
 ## Setup
 
@@ -47,6 +52,8 @@ npm run dev
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| JWT_SECRET | a long random value | Secret used to sign account bearer tokens. |
+| CORS_ORIGINS | http://localhost:5173 | Comma-separated browser origins allowed to call the API. |
 
 ## Endpoints
 
@@ -59,6 +66,10 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | `/health` | Public | Check API and database status |
 | GET | `/game-info` | Public | Get game information |
 | GET | `/results` | Library Game Hub (`X-Hub-Key` required) | Get finished games and player results |
+
+### Accounts and administration
+
+Register and log in at `/auth/register` and `/auth/login`. Send the returned token on protected endpoints as `Authorization: Bearer <token>`; `X-Demo-User` is not accepted as authentication. `GET /auth/me` returns the signed-in account. ADMIN users can list accounts and change other users' roles at `/users`.
 
 ### Module 1 — Question Sets
 
@@ -79,8 +90,10 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | `/sessions/:code/players` | Public | List players in a game session |
 | POST | `/sessions/:code/players` | Authenticated user | Join or rejoin a game session |
 | PATCH | `/sessions/:code` | HOST | Change the game session status |
+| GET | `/sessions/:code/questions` | Joined player | Read active-session questions and choices |
+| POST | `/sessions/:code/answers` | Joined player | Submit an answer; the server calculates correctness and completion |
 
-**Note:** `:id` is the question set ID. `:code` is the six-digit game session join code. `X-Demo-User` is used for demo user identification during development.
+**Note:** `:id` is the question set ID. `:code` is the six-digit game session join code.
 
 ## What "completed" means in my game
 
@@ -88,14 +101,14 @@ A player is considered to have completed the game after answering every question
 
 ## Tables
 
-1.users
-2.QuestionSet
-3.GameSession
-4.Player
-5.Question
-6.Answer
-7.RewardRound
-8.RewardObject
+1. `users`
+2. `QuestionSet`
+3. `GameSession`
+4. `Player`
+5. `Question`
+6. `Answer`
+7. `RewardRound`
+8. `RewardObject`
 
 ## Database scripts
 
@@ -106,6 +119,9 @@ A player is considered to have completed the game after answering every question
 | npm run db:seed | Loads the seed data |
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
+| npm test | Runs Jest unit and HTTP tests against a separate test database |
+| npm run docs:api | Regenerates the API reference from the OpenAPI contract |
+| npm run docs:dictionary | Regenerates the database dictionary from PostgreSQL |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
 
 ## Demo accounts

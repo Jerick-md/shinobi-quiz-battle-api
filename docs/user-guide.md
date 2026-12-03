@@ -1,31 +1,31 @@
-# User guide: [Your Game Title] API
+# User guide: Shinobi Quiz Battle API
 
-How each kind of user works with the API. Base URL: [your live address]/api/v1. Every endpoint can be tried in Swagger UI at `/docs/`.
+For local development, use `http://localhost:3001/api/v1`. The production base URL is published in the README after deployment. Browse the contract and try endpoints in Swagger UI at `/api/v1/docs/`.
 
 ## Players
 
-1. [Your step: create an account]
-2. [Your step: log in and keep the token]
-3. [Your step: join a game; what happens on a rejoin]
-4. [Your step: how a player plays your game]
-5. [Your step: the leaderboard or progress]
+1. Register with `POST /auth/register`, providing an eight-digit school ID (with an optional hyphen), full name, email, and a strong password. New accounts are always PLAYER.
+2. Log in with `POST /auth/login`. Keep the returned token securely and send it as `Authorization: Bearer <token>` on protected requests.
+3. Join a WAITING session with `POST /sessions/{code}/players`, choosing a nickname and optional avatar. Rejoining with the same account returns the existing player seat.
+4. Once the host activates the session, load its questions from `GET /sessions/{code}/questions` and submit each choice to `POST /sessions/{code}/answers`.
+5. The host can list participants at `GET /sessions/{code}/players`. The Library Game Hub receives final rankings through `/results`.
 
-[Your description: when a player counts as having completed a game.]
+A player completes a game after submitting one answer for every question in its question set. Answers can be right or wrong; only the server calculates correctness and score.
 
 ## Hosts
 
-1. [Your step: prepare the content of a game]
-2. [Your step: start a game and show the code]
-3. [Your step: run the game to the end]
+1. Create a question set with `POST /question-sets`; the seeded demo question set can also be used locally.
+2. Create a waiting session with `POST /sessions` and share the six-digit `joinCode`.
+3. Activate the game with `PATCH /sessions/{code}` and status `ACTIVE`. Close it with status `CLOSED` after play so its results are published.
 
 ## Admins
 
-[Your description: managing accounts and roles; the first admin on a new server.]
+An ADMIN can list accounts with `GET /users` and change another account's role with `PATCH /users/{id}/role`. The local demo admin is Tsunade (`24179444`); the demo password is `Shinobi2026Demo`. Configure an administrator account for a new deployment before opening admin workflows.
 
 ## The Library Game Hub
 
-[Your description: GET /results with X-Hub-Key, ?since=, what each game lists.]
+Call `GET /results` with `X-Hub-Key`. The optional `?since=<ISO timestamp>` filter returns only sessions that ended after that time. Each result includes the join code, start/end timestamps, player scores, completion flags, and podium ranks.
 
 ## When something goes wrong
 
-[Your description: the error format, and the codes a user of your game is most likely to meet.]
+Errors use `{ "error": { "code": "...", "message": "..." } }`, with optional validation details. Common statuses are 400 for invalid input, 401 for missing/invalid authentication, 403 for insufficient role or ownership, 404 for missing resources, and 409 for duplicate data or an invalid game-state transition.

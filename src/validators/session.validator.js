@@ -50,10 +50,22 @@ const validateJoinPlayer = [
     .withMessage('Avatar must not exceed 100 characters.'),
 ];
 
+const validateSubmitAnswer = [
+  body('questionId')
+    .isInt({ min: 1 })
+    .withMessage('Question ID must be a positive integer.')
+    .toInt(),
+  body('selectedIndex')
+    .isInt({ min: 0 })
+    .withMessage('Selected answer index must be a non-negative integer.')
+    .toInt(),
+];
+
 module.exports = {
   validate,
   validateCreateSession,
   validateSessionCode,
   validateStatus,
   validateJoinPlayer,
+  validateSubmitAnswer,
 };

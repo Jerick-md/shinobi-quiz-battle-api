@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "start:render": "sequelize-cli db:migrate && node scripts/create-admin.js && node src/server.js",
     "dev": "node --watch src/server.js",
     "db:create": "sequelize-cli db:create",
     "db:migrate": "sequelize-cli db:migrate",
@@ -14,7 +15,10 @@
     "db:seed:undo": "sequelize-cli db:seed:undo:all",
     "db:reset": "node scripts/db-wipe.js && sequelize-cli db:migrate && sequelize-cli db:seed:all",
     "db:check": "node scripts/db-check.js",
-    "check": "node scripts/ci-check.js"
+    "check": "node scripts/ci-check.js",
+    "test": "jest --runInBand",
+    "docs:api": "node scripts/make-api-reference.js",
+    "docs:dictionary": "node scripts/make-data-dictionary.js"
   },
   "engines": {
     "node": ">=22"
