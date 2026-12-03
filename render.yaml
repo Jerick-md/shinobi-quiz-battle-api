@@ -6,6 +6,7 @@ services:
     runtime: node
     plan: free
     region: singapore
+    branch: feature/auth
     buildCommand: npm ci
     startCommand: npm run start:render
     healthCheckPath: /api/v1/health
