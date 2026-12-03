@@ -3,7 +3,7 @@
 Backend API for ** Shinobi Quiz Battle **, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
-- Live API: pending Render deployment
+- Live API: https://shinobi-quiz-battle-comedia_jerick.onrender.com/api/v1
 - Developer: Jerick T.  Comedia (Jerick-md), BSCS 3-1
 - Group and game concept: Group 2
 
