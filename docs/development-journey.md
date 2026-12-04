@@ -59,7 +59,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   The server records answer time, calculates speed-based points, enforces one answer per
   player per question, and returns a ranked leaderboard. `/results` continues to mark a
   player complete only after every question has been answered.
-- Evidence: [Gameplay PR](pending)
+- Evidence: [Gameplay PR #6](https://github.com/Jerick-md/shinobi-quiz-battle-api/pull/6)
 - Problem I hit: The previous gameplay API returned every question at once and accepted
   a selected index, while the new flow needs one shared question and timer for the session.
 - How I solved it: Store the current position and its server timestamp on the game session,
@@ -81,6 +81,34 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   the Jest suite and the collection's full-game workflow.
 
 ## M4 · Automated tests and server preparation
+- Date worked: Dec 4, 2026
+- Goal: Prepare the API for production and verify behavior with unit and HTTP tests.
+- What I built: Added proxy awareness, Helmet security headers, and an allow-listed CORS
+  callback. Added `DATABASE_URL` support with optional PostgreSQL TLS, while ensuring
+  Jest uses `${DB_NAME}_test` instead of a configured URL. Added focused tests for
+  gameplay scoring and seated-player authorization, consistent login failures, database
+  configuration, and HTTP/CORS behavior with API error-code assertions. Added the coverage
+  command and test instructions.
+- Evidence: [Deployment prep commit](https://github.com/Jerick-md/shinobi-quiz-battle-api/commit/4a2118f)
+  · [Tests commit](https://github.com/Jerick-md/shinobi-quiz-battle-api/commit/039d426)
+  · Deployment-prep and tests PRs pending.
+- Problem I hit: A test environment with `DATABASE_URL` could otherwise direct tests
+  at a non-test database.
+- How I solved it: Test mode requires the local `DB_*` settings and explicitly selects
+  `${DB_NAME}_test`; a configuration unit test verifies that it ignores `DATABASE_URL`.
+- Decision I made and why: Keep server startup free of demo seeders and create the
+  production admin from dashboard-only variables. Keep SSL opt-in through `DB_SSL`
+  so providers that require TLS can use it without changing local development.
+- What I would explain to a classmate: Unit tests isolate one function with mocked
+  repositories; HTTP tests pass through the real app against a disposable test database.
+  Coverage reports executed lines, not whether the behavior is correct.
+- Verification: `npm run test:coverage` passed 54 tests with 91.12% line coverage.
+  `npm run check` passed 55/55 criteria. A production rehearsal on an empty scratch
+  database returned `/health` with the database up and accepted the temporary admin login;
+  the scratch database was dropped afterward.
+- AI tools: I used Copilot to implement and test the deployment and test setup, review
+  coverage results, and document the work. I reviewed the changes and ran the full
+  repository check.
 
 ## M5 · API documentation and deployment
 

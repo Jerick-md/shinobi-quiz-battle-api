@@ -53,6 +53,7 @@ test('only a running game exposes its current question to seated players', async
     .set('Authorization', playerToken);
 
   expect(notRunning.status).toBe(409);
+  expect(notRunning.body.error.code).toBe('SESSION_NOT_RUNNING');
   expect(res.status).toBe(200);
   expect(res.body).toMatchObject({
     position: 1,
@@ -73,7 +74,9 @@ test('only joined players can load the current question', async () => {
   const noToken = await request(app).get(`/api/v1/sessions/${joinCode}/question`);
 
   expect(notJoined.status).toBe(403);
+  expect(notJoined.body.error.code).toBe('FORBIDDEN');
   expect(noToken.status).toBe(401);
+  expect(noToken.body.error.code).toBe('AUTH_REQUIRED');
 });
 
 test('answer requests accept only the current question and one of its choices', async () => {
@@ -92,11 +95,18 @@ test('answer requests accept only the current question and one of its choices', 
     .post(`/api/v1/sessions/${joinCode}/answers`)
     .set('Authorization', playerToken)
     .send({ question_id: current.question_id, choice_id: 99 });
+  const missingSession = await request(app)
+    .get('/api/v1/sessions/999999/question')
+    .set('Authorization', playerToken);
 
   expect(invalid.status).toBe(400);
+  expect(invalid.body.error.code).toBe('VALIDATION_FAILED');
   expect(wrongQuestion.status).toBe(409);
   expect(wrongQuestion.body.error.code).toBe('NOT_CURRENT_QUESTION');
   expect(invalidOption.status).toBe(400);
+  expect(invalidOption.body.error.code).toBe('CHOICE_NOT_FOUND');
+  expect(missingSession.status).toBe(404);
+  expect(missingSession.body.error.code).toBe('SESSION_NOT_FOUND');
 });
 
 test('the host cannot skip a question and only advances to the next position', async () => {
@@ -187,6 +197,7 @@ test('leaderboard ranks players and closing the game makes it available in Hub r
     .get(`/api/v1/sessions/${joinCode}/question`)
     .set('Authorization', playerToken);
   expect(noLongerRunning.status).toBe(409);
+  expect(noLongerRunning.body.error.code).toBe('SESSION_NOT_RUNNING');
 
   const results = await request(app)
     .get(`/api/v1/results?since=${startedAt.toISOString()}`)
