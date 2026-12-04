@@ -8,8 +8,13 @@ module.exports = (sequelize, DataTypes) =>
         type: DataTypes.INTEGER,
         primaryKey: true,
         allowNull: false,
+        autoIncrement: true,
       },
       questionSetId: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      position: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },

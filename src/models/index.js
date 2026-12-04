@@ -32,8 +32,8 @@ QuestionSet.belongsTo(User, {
 });
 
 // Question sets and questions
-QuestionSet.hasMany(Question, { foreignKey: 'questionSetId' });
-Question.belongsTo(QuestionSet, { foreignKey: 'questionSetId' });
+QuestionSet.hasMany(Question, { foreignKey: 'questionSetId', as: 'questions' });
+Question.belongsTo(QuestionSet, { foreignKey: 'questionSetId', as: 'questionSet' });
 
 // User and GameSession
 User.hasMany(GameSession, { foreignKey: 'hostId' });

@@ -75,11 +75,22 @@ Register and log in at `/auth/register` and `/auth/login`. Send the returned tok
 
 | Method | URL | Who may call | Purpose |
 |---|---|---|---|
-| GET | `/question-sets` | HOST | List question sets |
+| GET | `/question-sets?page=1&limit=10&sort=title&order=asc&q=naruto` | HOST | Search, sort, and page through question sets |
 | POST | `/question-sets` | HOST | Create a question set |
-| GET | `/question-sets/:id` | HOST | Get one question set |
+| GET | `/question-sets/:id?include=questions` | HOST | Get a set and optionally eager-load its questions and choices |
 | PATCH | `/question-sets/:id` | HOST | Update a question set |
 | DELETE | `/question-sets/:id` | HOST | Delete a question set |
+| GET | `/question-sets/:id/questions` | HOST owner | List the set's questions |
+| POST | `/question-sets/:id/questions` | HOST owner | Add a question and its choices |
+| PATCH | `/question-sets/:id/questions/:questionId` | HOST owner | Edit a question and its choices |
+| DELETE | `/question-sets/:id/questions/:questionId` | HOST owner | Delete a question |
+| PUT | `/question-sets/:id/cover` | HOST owner | Upload one PNG/JPEG cover image (maximum 1 MB) |
+
+Question-set and question lists return `{ data, meta }`, where `meta` contains
+`page`, `limit`, `total`, and `pages`. Sort columns are allow-listed; invalid
+sorts return 400, and `q` searches titles/subjects or question text. A question
+requires at least two choices and exactly one `isCorrect: true` choice. The
+server assigns question positions. Sets with a game session cannot be edited.
 
 ### Module 2 — Sessions and Joining
 

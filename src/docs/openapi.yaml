@@ -157,6 +157,73 @@ components:
           type: string
         hostId:
           type: integer
+        coverImage:
+          type: string
+          nullable: true
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthoredQuestion'
+    Choice:
+      type: object
+      required: [text, isCorrect]
+      properties:
+        text:
+          type: string
+          maxLength: 200
+        isCorrect:
+          type: boolean
+    AuthoredQuestion:
+      type: object
+      required: [questionId, position, text, type, choices, timeLimit]
+      properties:
+        questionId:
+          type: integer
+        position:
+          type: integer
+        text:
+          type: string
+        type:
+          type: string
+        choices:
+          type: array
+          minItems: 2
+          items:
+            $ref: '#/components/schemas/Choice'
+        timeLimit:
+          type: integer
+    PageMeta:
+      type: object
+      required: [page, limit, total, pages]
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        pages:
+          type: integer
+    QuestionSetPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionSet'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
+    QuestionPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthoredQuestion'
+        meta:
+          $ref: '#/components/schemas/PageMeta'
     AnswerReceipt:
       type: object
       properties:
@@ -332,12 +399,47 @@ paths:
   /question-sets:
     get:
       tags: [Question Sets]
-      summary: List the current host's question sets
+      summary: Search, sort, and paginate the current host's question sets
       security:
         - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [questionSetId, title, subject]
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 100
       responses:
         '200':
-          description: Question sets owned by the authenticated host.
+          description: A page of matching question sets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSetPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -389,9 +491,22 @@ paths:
       summary: Read a question set owned by the current host
       security:
         - bearerAuth: []
+      parameters:
+        - name: include
+          in: query
+          description: Include the questions and choices in the same query.
+          schema:
+            type: string
+            enum: [questions]
       responses:
         '200':
           description: Question set details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSet'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -428,6 +543,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
     delete:
       tags: [Question Sets]
       summary: Delete a question set
@@ -444,6 +561,222 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /question-sets/{id}/questions:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags: [Question Sets]
+      summary: List a question set's questions
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [position, text, type]
+        - name: order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        '200':
+          description: A page of questions owned by the authenticated host.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Question Sets]
+      summary: Add a question and its choices
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, type, choices, timeLimit]
+              properties:
+                text:
+                  type: string
+                  maxLength: 2000
+                type:
+                  type: string
+                  maxLength: 30
+                choices:
+                  type: array
+                  minItems: 2
+                  items:
+                    $ref: '#/components/schemas/Choice'
+                timeLimit:
+                  type: integer
+                  minimum: 1
+                  maximum: 600
+      responses:
+        '201':
+          description: Question created with its server-assigned position.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthoredQuestion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /question-sets/{id}/questions/{questionId}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: questionId
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    patch:
+      tags: [Question Sets]
+      summary: Update a question and its choices
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              properties:
+                text:
+                  type: string
+                  maxLength: 2000
+                type:
+                  type: string
+                  maxLength: 30
+                choices:
+                  type: array
+                  minItems: 2
+                  items:
+                    $ref: '#/components/schemas/Choice'
+                timeLimit:
+                  type: integer
+                  minimum: 1
+                  maximum: 600
+      responses:
+        '200':
+          description: Question updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthoredQuestion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Question Sets]
+      summary: Delete a question
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Question deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /question-sets/{id}/cover:
+    put:
+      tags: [Question Sets]
+      summary: Upload a question set cover
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [cover]
+              properties:
+                cover:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Cover saved; response includes its public URL.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '413':
+          description: Cover exceeds 1 MB.
   /sessions:
     post:
       tags: [Sessions]

@@ -2,10 +2,12 @@
 'use strict';
 
 const questionSetRepository = require('../repositories/question-set.repository');
+const { sequelize } = require('../models');
 const {
   unauthorized,
   forbidden,
   notFound,
+  conflict,
 } = require('../errors/app-error');
 
 function requireHost(user) {
@@ -18,19 +20,19 @@ function requireHost(user) {
   }
 }
 
-async function listQuestionSets(user) {
+async function listQuestionSets(user, filters) {
   requireHost(user);
 
-  return questionSetRepository.findAllByHost(user.user_id);
+  return questionSetRepository.findAllByHost(user.user_id, filters);
 }
 
-async function getQuestionSetById(id, user) {
+async function getQuestionSetById(id, user, options) {
   requireHost(user);
 
-  const questionSet = await questionSetRepository.findById(id);
+  const questionSet = await questionSetRepository.findById(id, options);
 
   if (!questionSet) {
-  throw notFound('QUESTION_SET_NOT_FOUND', 'Question set not found.');
+    throw notFound('QUESTION_SET_NOT_FOUND', 'Question set not found.');
   }
 
   if (questionSet.hostId !== user.user_id) {
@@ -50,17 +52,48 @@ async function createQuestionSet(data, user) {
 }
 
 async function updateQuestionSet(id, changes, user) {
-  const questionSet = await getQuestionSetById(id, user);
-
-  await questionSetRepository.update(questionSet, changes);
-
-  return questionSet;
+  return sequelize.transaction(async (transaction) => {
+    const questionSet = await getQuestionSetById(id, user, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    await ensureEditable(questionSet, transaction);
+    return questionSetRepository.update(questionSet, changes, transaction);
+  });
 }
 
 async function deleteQuestionSet(id, user) {
-  const questionSet = await getQuestionSetById(id, user);
+  return sequelize.transaction(async (transaction) => {
+    const questionSet = await getQuestionSetById(id, user, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    await ensureEditable(questionSet, transaction);
+    await questionSetRepository.remove(questionSet, transaction);
+  });
+}
 
-  await questionSetRepository.remove(questionSet);
+async function ensureEditable(questionSet, transaction) {
+  if (await questionSetRepository.isUsedByGame(questionSet.questionSetId, transaction)) {
+    throw conflict('QUESTION_SET_IN_USE', 'A question set used by a game cannot be changed.');
+  }
+}
+
+async function ensureEditableById(id, user) {
+  const questionSet = await getQuestionSetById(id, user);
+  await ensureEditable(questionSet);
+  return questionSet;
+}
+
+async function updateCover(id, coverImage, user) {
+  return sequelize.transaction(async (transaction) => {
+    const questionSet = await getQuestionSetById(id, user, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    await ensureEditable(questionSet, transaction);
+    return questionSetRepository.update(questionSet, { coverImage }, transaction);
+  });
 }
 
 module.exports = {
@@ -69,4 +102,7 @@ module.exports = {
   createQuestionSet,
   updateQuestionSet,
   deleteQuestionSet,
+  ensureEditable,
+  ensureEditableById,
+  updateCover,
 };

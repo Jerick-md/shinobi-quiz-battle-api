@@ -28,6 +28,27 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   compare my files with the kit's, and draft migration code]. I can explain every line I submit.
 
 ## M2 · The question bank
+- Date worked: Dec 4, 2026
+- Goal: Let hosts manage reusable question sets and their questions, and upload covers safely.
+- What I built: Added paginated and searchable question-set and question lists with allow-listed
+  sorting; eager loading of questions and choices; question create, update and delete endpoints;
+  ownership and used-set protections; server-assigned question positions; and PNG/JPEG cover
+  uploads limited to 1 MB. Added a migration, API documentation, tests, and Question bank
+  examples to the Postman collection.
+- Evidence: [Pull request](add-link-after-opening)
+- Problem I hit: Postman could not resolve uploaded fixture files when Newman ran the collection
+  from the repository root.
+- How I solved it: Updated the collection's file sources to use paths from the repository root,
+  then verified all 65 requests and 111 assertions passed.
+- Decision I made and why: Keep questions nested under their question set and save each
+  question's choices in the existing options and correctIndex fields, avoiding a separate
+  choices table and keeping gameplay's existing data shape.
+- What I would explain to a classmate: Database transactions keep question changes atomic, while
+  locking the question set and checking whether it is used prevents authoring changes racing
+  with a game starting.
+- AI tools: I used Copilot to implement and test the feature, investigate the Postman fixture
+  path failure, and document the work. I reviewed the changes and verified them with the API
+  tests and the repository's automatic check.
 
 ## M3 · Gameplay
 

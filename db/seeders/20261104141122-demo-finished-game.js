@@ -108,6 +108,7 @@ module.exports = {
       {
         questionId: 1,
         questionSetId: 1,
+        position: 1,
         text: 'Who is known as the Copy Ninja?',
         type: 'multiple-choice',
         options: ['Kakashi Hatake', 'Might Guy', 'Jiraiya', 'Orochimaru'],
@@ -117,6 +118,7 @@ module.exports = {
       {
         questionId: 2,
         questionSetId: 1,
+        position: 2,
         text: 'What village does Naruto Uzumaki belong to?',
         type: 'multiple-choice',
         options: ['Konohagakure', 'Sunagakure', 'Kirigakure', 'Iwagakure'],
@@ -126,6 +128,7 @@ module.exports = {
       {
         questionId: 3,
         questionSetId: 1,
+        position: 3,
         text: 'Who is Naruto’s rival and teammate?',
         type: 'multiple-choice',
         options: ['Sasuke Uchiha', 'Shikamaru Nara', 'Neji Hyuga', 'Kiba Inuzuka'],
@@ -135,6 +138,7 @@ module.exports = {
       {
         questionId: 4,
         questionSetId: 1,
+        position: 4,
         text: 'What is the name of Naruto’s signature technique?',
         type: 'multiple-choice',
         options: ['Rasengan', 'Chidori', 'Shadow Clone Technique', 'Fireball Technique'],
@@ -144,6 +148,7 @@ module.exports = {
       {
         questionId: 5,
         questionSetId: 1,
+        position: 5,
         text: 'What is the highest rank awarded to a village leader?',
         type: 'multiple-choice',
         options: ['Hokage', 'Jonin', 'Anbu', 'Chunin'],
@@ -151,6 +156,13 @@ module.exports = {
         timeLimit: 20,
       },
     ]);
+    await db.query(`
+      SELECT setval(
+        pg_get_serial_sequence('"Question"', 'questionId'),
+        GREATEST(COALESCE((SELECT MAX("questionId") FROM "Question"), 1), 1),
+        EXISTS(SELECT 1 FROM "Question")
+      )
+    `);
 
     // Players 1-3 answered all five questions.
     // Player 4 answered only two questions.
