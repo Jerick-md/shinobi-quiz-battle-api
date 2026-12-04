@@ -51,7 +51,7 @@ Every error answers `{ "error": { "code": "...", "message": "..." } }`. "Login" 
 | PATCH | `/sessions/{code}` | Start or close a game, or open the next question (host only) | login | 200, 400, 401, 403, 404, 409 |
 | GET | `/sessions/{code}/players` | List players in a session | nothing | 200, 400, 404 |
 | POST | `/sessions/{code}/players` | Join or rejoin a session | login | 200, 201, 400, 401, 404, 409 |
-| GET | `/sessions/{code}/question` | Get the current question for a seated player | login | 200, 401, 403, 404, 409 |
+| GET | `/sessions/{code}/question` | Get the current question for a seated player | login | 200, 400, 401, 403, 404, 409 |
 | POST | `/sessions/{code}/answers` | Submit one answer for a question | login | 201, 400, 401, 403, 404, 409 |
 | GET | `/sessions/{code}/leaderboard` | Get a session leaderboard | nothing | 200, 400, 404 |
 

@@ -22,9 +22,29 @@ test('documented operations have summaries and responses', async () => {
 
   expect(operations.length).toBeGreaterThanOrEqual(15);
   for (const { op } of operations) {
+    expect(op.tags?.length).toBeGreaterThan(0);
     expect(op.summary).toBeTruthy();
     expect(Object.keys(op.responses || {}).length).toBeGreaterThan(0);
+    for (const [status, response] of Object.entries(op.responses)) {
+      expect(response.$ref || response.description).toBeTruthy();
+      if (status.startsWith('2') && status !== '204') {
+        expect(response.content).toBeDefined();
+      }
+      if (status.startsWith('4') || status.startsWith('5')) {
+        expect(response.$ref || response.content).toBeTruthy();
+      }
+    }
+
+    if (op.requestBody) {
+      const requestExamples = Object.values(op.requestBody.content || {});
+      expect(requestExamples.some((mediaType) => mediaType.example || mediaType.examples))
+        .toBe(true);
+    }
+
   }
+
+  const choices = body.components.schemas.AuthoredQuestion.properties.choices.example;
+  expect(choices.filter((choice) => choice.isCorrect)).toHaveLength(1);
 });
 
 test('GET /docs serves Swagger UI', async () => {

@@ -60,6 +60,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    PayloadTooLarge:
+      description: Uploaded file exceeds the maximum size.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
   schemas:
     Error:
       type: object
@@ -105,26 +111,177 @@ components:
           enum: [PLAYER, HOST, ADMIN]
     UserEnvelope:
       type: object
+      required: [user]
       properties:
         user:
           $ref: '#/components/schemas/User'
-    Question:
+    UsersEnvelope:
       type: object
+      required: [users]
       properties:
-        questionId:
-          type: integer
-        text:
-          type: string
-        type:
-          type: string
-        options:
+        users:
           type: array
           items:
-            type: string
-        timeLimit:
+            $ref: '#/components/schemas/User'
+    LoginResponse:
+      type: object
+      required: [token, token_type, expires_in, user]
+      properties:
+        token:
+          type: string
+          description: Signed bearer token.
+        token_type:
+          type: string
+          enum: [Bearer]
+        expires_in:
           type: integer
+          description: Token lifetime in seconds.
+        user:
+          $ref: '#/components/schemas/User'
+    HealthResponse:
+      type: object
+      required: [status, service, version, database, uptime_seconds, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        service:
+          type: string
+        version:
+          type: string
+        database:
+          type: string
+          enum: [up, down]
+        uptime_seconds:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+    GameInfo:
+      type: object
+      required: [slug, name, team, developer, description, min_players, max_players, version]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        team:
+          type: string
+        developer:
+          type: string
+        description:
+          type: string
+        min_players:
+          type: integer
+        max_players:
+          type: integer
+        version:
+          type: string
+    ResultPlayer:
+      type: object
+      required: [school_id, nickname, score, completed, rank]
+      properties:
+        school_id:
+          type: string
+        nickname:
+          type: string
+        score:
+          type: integer
+        completed:
+          type: boolean
+        rank:
+          type: integer
+          nullable: true
+    PodiumPlayer:
+      type: object
+      required: [rank, school_id, nickname, score]
+      properties:
+        rank:
+          type: integer
+        school_id:
+          type: string
+        nickname:
+          type: string
+        score:
+          type: integer
+    FinishedGame:
+      type: object
+      required: [session_code, started_at, ended_at, players, podium]
+      properties:
+        session_code:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        ended_at:
+          type: string
+          format: date-time
+        players:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultPlayer'
+        podium:
+          type: array
+          items:
+            $ref: '#/components/schemas/PodiumPlayer'
+    ResultsEnvelope:
+      type: object
+      required: [game, developer, generated_at, results]
+      properties:
+        game:
+          type: string
+        developer:
+          type: string
+        generated_at:
+          type: string
+          format: date-time
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinishedGame'
+    SessionPlayer:
+      type: object
+      required: [nickname, chakra]
+      properties:
+        nickname:
+          type: string
+        chakra:
+          type: integer
+    PlayerJoinResponse:
+      type: object
+      required: [player, rejoined, session]
+      properties:
+        player:
+          type: object
+          required: [playerId, nickname, avatar, chakra]
+          properties:
+            playerId:
+              type: integer
+            nickname:
+              type: string
+            avatar:
+              type: string
+              nullable: true
+            chakra:
+              type: integer
+        rejoined:
+          type: boolean
+        session:
+          type: object
+          required: [code, status]
+          properties:
+            code:
+              type: string
+            status:
+              type: string
+              enum: [WAITING, RUNNING, CLOSED]
+    Question:
+      allOf:
+        - $ref: '#/components/schemas/AuthoredQuestion'
     GameSession:
       type: object
+      required: [sessionId, hostId, questionSetId, joinCode, status, timeLimit, startTime, endTime, currentPosition, questionStartedAt]
       properties:
         sessionId:
           type: integer
@@ -138,6 +295,8 @@ components:
         status:
           type: string
           enum: [WAITING, RUNNING, CLOSED]
+        timeLimit:
+          type: integer
         startTime:
           type: string
           format: date-time
@@ -155,6 +314,7 @@ components:
           nullable: true
     QuestionSet:
       type: object
+      required: [questionSetId, title, subject, hostId, coverImage]
       properties:
         questionSetId:
           type: integer
@@ -194,7 +354,13 @@ components:
           type: string
         choices:
           type: array
+          description: At least two choices with exactly one isCorrect set to true.
           minItems: 2
+          example:
+            - text: Venus
+              isCorrect: false
+            - text: Mars
+              isCorrect: true
           items:
             $ref: '#/components/schemas/Choice'
         timeLimit:
@@ -284,6 +450,7 @@ components:
                 type: string
               avatar:
                 type: string
+                nullable: true
               score:
                 type: integer
               completed:
@@ -306,8 +473,16 @@ paths:
       responses:
         '200':
           description: API and database are available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
         '503':
           description: Database is unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
   /game-info:
     get:
       tags: [Hub Contract]
@@ -315,6 +490,10 @@ paths:
       responses:
         '200':
           description: Game title, developer, version, and player limits.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameInfo'
   /results:
     get:
       tags: [Hub Contract]
@@ -331,6 +510,10 @@ paths:
       responses:
         '200':
           description: Finished games with player completion and podium details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultsEnvelope'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -362,6 +545,11 @@ paths:
                   type: string
                   minLength: 8
                   maxLength: 72
+            example:
+              school_id: '1234-5678'
+              full_name: Example Player
+              email: player@example.test
+              password: ExamplePass123!
       responses:
         '201':
           description: Player account created.
@@ -389,9 +577,16 @@ paths:
                   type: string
                 password:
                   type: string
+            example:
+              school_id: '24179444'
+              password: ExamplePass123!
       responses:
         '200':
           description: Login succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -420,6 +615,10 @@ paths:
       responses:
         '200':
           description: All user accounts without password hashes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsersEnvelope'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -448,9 +647,15 @@ paths:
                 role:
                   type: string
                   enum: [PLAYER, HOST, ADMIN]
+            example:
+              role: HOST
       responses:
         '200':
           description: Account role changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserEnvelope'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -532,9 +737,17 @@ paths:
                 subject:
                   type: string
                   maxLength: 100
+            example:
+              questionSetId: 9001
+              title: Science review
+              subject: Biology
       responses:
         '201':
           description: Question set created for the authenticated host.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSet'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -597,9 +810,15 @@ paths:
                 subject:
                   type: string
                   maxLength: 100
+            example:
+              title: Updated science review
       responses:
         '200':
           description: Question set updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSet'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -704,6 +923,7 @@ paths:
                   maxLength: 30
                 choices:
                   type: array
+                  description: At least two choices with exactly one isCorrect set to true.
                   minItems: 2
                   items:
                     $ref: '#/components/schemas/Choice'
@@ -711,6 +931,15 @@ paths:
                   type: integer
                   minimum: 1
                   maximum: 600
+            example:
+              text: Which planet is known as the Red Planet?
+              type: multiple-choice
+              choices:
+                - text: Venus
+                  isCorrect: false
+                - text: Mars
+                  isCorrect: true
+              timeLimit: 20
       responses:
         '201':
           description: Question created with its server-assigned position.
@@ -763,6 +992,7 @@ paths:
                   maxLength: 30
                 choices:
                   type: array
+                  description: At least two choices with exactly one isCorrect set to true.
                   minItems: 2
                   items:
                     $ref: '#/components/schemas/Choice'
@@ -770,6 +1000,8 @@ paths:
                   type: integer
                   minimum: 1
                   maximum: 600
+            example:
+              text: What is the largest planet?
       responses:
         '200':
           description: Question updated.
@@ -827,9 +1059,19 @@ paths:
                 cover:
                   type: string
                   format: binary
+                  description: PNG or JPEG image up to 1 MB.
+            encoding:
+              cover:
+                contentType: image/png, image/jpeg
+            example:
+              cover: cover.png
       responses:
         '200':
           description: Cover saved; response includes its public URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSet'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -841,7 +1083,7 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
         '413':
-          description: Cover exceeds 1 MB.
+          $ref: '#/components/responses/PayloadTooLarge'
   /sessions:
     post:
       tags: [Sessions]
@@ -859,6 +1101,8 @@ paths:
                 questionSetId:
                   type: integer
                   minimum: 1
+            example:
+              questionSetId: 1
       responses:
         '201':
           description: Session created with a six-digit join code.
@@ -888,6 +1132,10 @@ paths:
       responses:
         '200':
           description: Session state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSession'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -917,9 +1165,22 @@ paths:
                     current_position:
                       type: integer
                       minimum: 1
+            examples:
+              start:
+                summary: Start the game at question 1
+                value:
+                  status: RUNNING
+              advance:
+                summary: Advance to the next question
+                value:
+                  current_position: 2
       responses:
         '200':
           description: Session status changed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSession'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -944,6 +1205,12 @@ paths:
       responses:
         '200':
           description: Player nicknames and Chakra totals.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionPlayer'
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -968,11 +1235,22 @@ paths:
                 avatar:
                   type: string
                   maxLength: 100
+            example:
+              nickname: Naruto
+              avatar: fox
       responses:
         '200':
           description: Existing player rejoined.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlayerJoinResponse'
         '201':
           description: New player joined.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlayerJoinResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1001,6 +1279,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CurrentGameQuestion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1013,6 +1293,7 @@ paths:
     post:
       tags: [Sessions]
       summary: Submit one answer for a question
+      description: The server measures elapsed time and determines correctness and score.
       security:
         - bearerAuth: []
       parameters:
@@ -1038,6 +1319,9 @@ paths:
                   type: integer
                   minimum: 1
                   description: 1-based position in the current question's choices.
+            example:
+              question_id: 12
+              choice_id: 2
       responses:
         '201':
           description: Server-timed answer and awarded points; completion means every question was answered.
