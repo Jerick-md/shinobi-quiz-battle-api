@@ -55,15 +55,24 @@ test('question set routes enforce login, role, ownership, and input validation',
   const otherHost = await request(app)
     .get('/api/v1/question-sets/1')
     .set('Authorization', await bearer('24179333'));
+  const missingSet = await request(app)
+    .get('/api/v1/question-sets/999999')
+    .set('Authorization', hostToken);
   const invalid = await request(app)
     .post('/api/v1/question-sets')
     .set('Authorization', hostToken)
     .send({ questionSetId: 'bad', title: '', subject: '' });
 
   expect(noToken.status).toBe(401);
+  expect(noToken.body.error.code).toBe('AUTH_REQUIRED');
   expect(playerList.status).toBe(403);
+  expect(playerList.body.error.code).toBe('FORBIDDEN');
   expect(otherHost.status).toBe(403);
+  expect(otherHost.body.error.code).toBe('FORBIDDEN');
+  expect(missingSet.status).toBe(404);
+  expect(missingSet.body.error.code).toBe('QUESTION_SET_NOT_FOUND');
   expect(invalid.status).toBe(400);
+  expect(invalid.body.error.code).toBe('VALIDATION_FAILED');
 });
 
 test('question set lists paginate, search safely, and reject unknown sort columns', async () => {
@@ -87,6 +96,7 @@ test('question set lists paginate, search safely, and reject unknown sort column
     .get('/api/v1/question-sets?sort=hostId%3Bdrop%20table')
     .set('Authorization', hostToken);
   expect(badSort.status).toBe(400);
+  expect(badSort.body.error.code).toBe('VALIDATION_FAILED');
 });
 
 test('a host can eagerly read questions and choices with one question-set request', async () => {
@@ -138,6 +148,7 @@ test('question creation validates one correct choice and assigns the position', 
     .set('Authorization', hostToken)
     .send({ ...body, position: 99 });
   expect(created.status).toBe(400);
+  expect(created.body.error.code).toBe('VALIDATION_FAILED');
 
   const question = await request(app)
     .post('/api/v1/question-sets/9002/questions')
@@ -171,6 +182,7 @@ test('question creation validates one correct choice and assigns the position', 
     .set('Authorization', playerToken)
     .send(body);
   expect(forbidden.status).toBe(403);
+  expect(forbidden.body.error.code).toBe('FORBIDDEN');
 
   const updated = await request(app)
     .patch(`/api/v1/question-sets/9002/questions/${question.body.questionId}`)
@@ -203,6 +215,7 @@ test('a question set used by a game cannot be edited', async () => {
     .set('Authorization', hostToken)
     .send({ title: 'Cannot update this' });
   expect(updated.status).toBe(409);
+  expect(updated.body.error.code).toBe('QUESTION_SET_IN_USE');
 
   const question = await request(app)
     .post('/api/v1/question-sets/9003/questions')
@@ -217,6 +230,7 @@ test('a question set used by a game cannot be edited', async () => {
       timeLimit: 10,
     });
   expect(question.status).toBe(409);
+  expect(question.body.error.code).toBe('QUESTION_SET_IN_USE');
 });
 
 test('cover uploads accept PNG, reject other types and reject files over 1 MB', async () => {
@@ -251,18 +265,21 @@ test('cover uploads accept PNG, reject other types and reject files over 1 MB', 
       .set('Authorization', hostToken)
       .attach('cover', otherType);
     expect(wrongType.status).toBe(400);
+    expect(wrongType.body.error.code).toBe('INVALID_FILE_TYPE');
 
     const spoofedType = await request(app)
       .put('/api/v1/question-sets/9004/cover')
       .set('Authorization', hostToken)
       .attach('cover', otherType, { contentType: 'image/png' });
     expect(spoofedType.status).toBe(400);
+    expect(spoofedType.body.error.code).toBe('INVALID_FILE_TYPE');
 
     const oversized = await request(app)
       .put('/api/v1/question-sets/9004/cover')
       .set('Authorization', hostToken)
       .attach('cover', tooLarge);
     expect(oversized.status).toBe(413);
+    expect(oversized.body.error.code).toBe('FILE_TOO_LARGE');
 
     const uploadedFile = path.join(__dirname, '..', '..', 'uploads', 'covers', path.basename(uploaded.body.coverImage));
     fs.unlinkSync(uploadedFile);

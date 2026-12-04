@@ -78,7 +78,9 @@ test('invalid school ID and weak password are rejected', async () => {
   });
 
   expect(invalidId.status).toBe(400);
+  expect(invalidId.body.error.code).toBe('VALIDATION_FAILED');
   expect(weakPassword.status).toBe(400);
+  expect(weakPassword.body.error.code).toBe('VALIDATION_FAILED');
 });
 
 test('registered account can log in and the same credentials identify the user', async () => {
@@ -105,7 +107,9 @@ test('wrong password and unknown school ID return the same unauthorized error', 
   });
 
   expect(wrong.status).toBe(401);
+  expect(wrong.body.error.code).toBe('INVALID_CREDENTIALS');
   expect(unknown.status).toBe(401);
+  expect(unknown.body.error.code).toBe('INVALID_CREDENTIALS');
   expect(wrong.body).toEqual(unknown.body);
 });
 
@@ -117,14 +121,16 @@ test('me returns the account for a valid bearer token', async () => {
 });
 
 test.each([
-  ['missing token', undefined, undefined],
-  ['changed token', 'Authorization', 'Bearer invalid.changed.token'],
-  ['legacy demo header', 'X-Demo-User', '24179723'],
-])('me rejects %s', async (_label, header, value) => {
+  ['missing token', undefined, undefined, 'AUTH_REQUIRED'],
+  ['changed token', 'Authorization', 'Bearer invalid.changed.token', 'INVALID_TOKEN'],
+  ['legacy demo header', 'X-Demo-User', '24179723', 'AUTH_REQUIRED'],
+])('me rejects %s', async (_label, header, value, code) => {
   let req = request(app).get('/api/v1/auth/me');
   if (header) req = req.set(header, value);
 
-  expect((await req).status).toBe(401);
+  const res = await req;
+  expect(res.status).toBe(401);
+  expect(res.body.error.code).toBe(code);
 });
 
 test('players cannot list accounts', async () => {
@@ -132,6 +138,7 @@ test('players cannot list accounts', async () => {
   const res = await request(app).get('/api/v1/users').set('Authorization', playerToken);
 
   expect(res.status).toBe(403);
+  expect(res.body.error.code).toBe('FORBIDDEN');
 });
 
 test('admins can list accounts without password hashes', async () => {
@@ -164,4 +171,14 @@ test('admins cannot change their own role', async () => {
 
   expect(res.status).toBe(409);
   expect(res.body.error.code).toBe('CANNOT_CHANGE_OWN_ROLE');
+});
+
+test('admins receive a not-found error for an unknown account', async () => {
+  const res = await request(app)
+    .patch('/api/v1/users/99999999/role')
+    .set('Authorization', adminToken)
+    .send({ role: 'HOST' });
+
+  expect(res.status).toBe(404);
+  expect(res.body.error.code).toBe('USER_NOT_FOUND');
 });
