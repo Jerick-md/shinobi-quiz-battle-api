@@ -19,13 +19,13 @@ router.post(
   controller.create
 );
 
-// Questions and answers are available only to an authenticated session player.
+// The current question and answers are available only to a seated player.
 router.get(
-  '/:code/questions',
+  '/:code/question',
   requireUser(),
   rules.validateSessionCode,
   rules.validate,
-  gameplayController.listQuestions
+  gameplayController.getCurrentQuestion
 );
 
 router.post(
@@ -35,6 +35,14 @@ router.post(
   rules.validateSubmitAnswer,
   rules.validate,
   gameplayController.submitAnswer
+);
+
+router.get(
+  '/:code/leaderboard',
+  rules.validateSessionCode,
+  rules.validateLeaderboardQuery,
+  rules.validate,
+  gameplayController.leaderboard
 );
 
 // List players in a session.
@@ -68,7 +76,7 @@ router.patch(
   '/:code',
   requireUser('HOST'),
   rules.validateSessionCode,
-  rules.validateStatus,
+  rules.validateSessionUpdate,
   rules.validate,
   controller.changeStatus
 );

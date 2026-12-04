@@ -17,7 +17,7 @@ async function join(code, data, user) {
   const session = await sessionService.findOrFail(code);
 
   // 1. Check existing player FIRST.
-  // Existing players can rejoin even if the game is ACTIVE or CLOSED.
+  // Existing players can rejoin even if the game is RUNNING or CLOSED.
   const existingPlayer = await playerRepository.findBySessionAndUser(
     session.sessionId,
     user.user_id

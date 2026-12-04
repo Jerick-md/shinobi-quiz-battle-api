@@ -137,12 +137,19 @@ components:
           pattern: '^[1-9][0-9]{5}$'
         status:
           type: string
-          enum: [WAITING, ACTIVE, CLOSED]
+          enum: [WAITING, RUNNING, CLOSED]
         startTime:
           type: string
           format: date-time
           nullable: true
         endTime:
+          type: string
+          format: date-time
+          nullable: true
+        currentPosition:
+          type: integer
+          nullable: true
+        questionStartedAt:
           type: string
           format: date-time
           nullable: true
@@ -226,13 +233,71 @@ components:
           $ref: '#/components/schemas/PageMeta'
     AnswerReceipt:
       type: object
+      required: [question_id, points_awarded, score, completed]
       properties:
-        questionId:
+        question_id:
           type: integer
-        accepted:
-          type: boolean
+        points_awarded:
+          type: integer
+        score:
+          type: integer
         completed:
           type: boolean
+    CurrentGameQuestion:
+      type: object
+      required: [question_id, position, text, type, time_limit, choices]
+      properties:
+        question_id:
+          type: integer
+        position:
+          type: integer
+        text:
+          type: string
+        type:
+          type: string
+        time_limit:
+          type: integer
+        choices:
+          type: array
+          items:
+            type: object
+            required: [choice_id, text]
+            properties:
+              choice_id:
+                type: integer
+                description: 1-based position of this choice within the question.
+              text:
+                type: string
+    Leaderboard:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required: [playerId, nickname, avatar, score, completed, rank]
+            properties:
+              playerId:
+                type: integer
+              nickname:
+                type: string
+              avatar:
+                type: string
+              score:
+                type: integer
+              completed:
+                type: boolean
+              rank:
+                type: integer
+        meta:
+          type: object
+          required: [limit, total]
+          properties:
+            limit:
+              type: integer
+            total:
+              type: integer
 paths:
   /health:
     get:
@@ -829,7 +894,7 @@ paths:
           $ref: '#/components/responses/NotFound'
     patch:
       tags: [Sessions]
-      summary: Activate or close a game session (host only)
+      summary: Start or close a game, or open the next question (host only)
       security:
         - bearerAuth: []
       requestBody:
@@ -837,12 +902,21 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required: [status]
-              properties:
-                status:
-                  type: string
-                  enum: [ACTIVE, CLOSED]
+              oneOf:
+                - type: object
+                  additionalProperties: false
+                  required: [status]
+                  properties:
+                    status:
+                      type: string
+                      enum: [RUNNING, CLOSED]
+                - type: object
+                  additionalProperties: false
+                  required: [current_position]
+                  properties:
+                    current_position:
+                      type: integer
+                      minimum: 1
       responses:
         '200':
           description: Session status changed.
@@ -907,10 +981,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-  /sessions/{code}/questions:
+  /sessions/{code}/question:
     get:
       tags: [Sessions]
-      summary: List questions for an active session player
+      summary: Get the current question for a seated player
       security:
         - bearerAuth: []
       parameters:
@@ -922,7 +996,11 @@ paths:
             pattern: '^[1-9][0-9]{5}$'
       responses:
         '200':
-          description: Question text and choices, without the correct answer.
+          description: Only the current question and choice text; the answer key is omitted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentGameQuestion'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -950,17 +1028,19 @@ paths:
           application/json:
             schema:
               type: object
-              required: [questionId, selectedIndex]
+              additionalProperties: false
+              required: [question_id, choice_id]
               properties:
-                questionId:
+                question_id:
                   type: integer
                   minimum: 1
-                selectedIndex:
+                choice_id:
                   type: integer
-                  minimum: 0
+                  minimum: 1
+                  description: 1-based position in the current question's choices.
       responses:
         '201':
-          description: Answer recorded; completion is true after every question is answered.
+          description: Server-timed answer and awarded points; completion means every question was answered.
           content:
             application/json:
               schema:
@@ -975,3 +1055,32 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /sessions/{code}/leaderboard:
+    get:
+      tags: [Sessions]
+      summary: Get a session leaderboard
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[1-9][0-9]{5}$'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+      responses:
+        '200':
+          description: Players ordered by score with tied ranks shared.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leaderboard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'

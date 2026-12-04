@@ -43,7 +43,7 @@ Foreign keys keep sessions, players, answers, and rewards attached to their pare
 
 ## 5. Quality
 
-Jest and Supertest cover HTTP behavior and unit-level service behavior. Postman exercises 52 ordered requests, including registration, authorization, session creation, answering all quiz questions, and session completion. `npm run check` runs the course scorecard and collection.
+Jest and Supertest cover HTTP behavior and unit-level service behavior. Postman exercises 84 ordered requests, including registration, authorization, two-player gameplay, server-timed answers, question progression, leaderboard, and session completion. `npm run check` runs the course scorecard and collection.
 
 ## 6. Deployment
 
@@ -54,5 +54,7 @@ The repository includes a Render Blueprint in `render.yaml` for a Node web servi
 | Decision | Reason | Alternative not taken |
 |---|---|---|
 | Store answer correctness on the server | Clients must not award themselves points or mark answers correct. | Accepting a client-supplied score. |
+| Start a server-side timer for each current question | Clients cannot change elapsed time, and all players answer the same open question. | Letting each answer request supply its own timer. |
+| Identify choices by their 1-based position in the question | The existing ordered options array already gives each choice a stable position for that question. | Adding a separate choices table solely for gameplay IDs. |
 | Use bearer JWTs for accounts | Requests identify the account without trusting a caller-supplied user ID. | The legacy `X-Demo-User` header. |
 | Derive completion from submitted answers | Completion remains consistent with the number of questions in the session. | A client-controlled completion flag. |

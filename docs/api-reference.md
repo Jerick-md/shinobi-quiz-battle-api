@@ -31,11 +31,16 @@ Every error answers `{ "error": { "code": "...", "message": "..." } }`. "Login" 
 
 | Method | Path | What it does | Needs | Answers |
 |---|---|---|---|---|
-| GET | `/question-sets` | List the current host's question sets | login | 200, 401, 403 |
+| GET | `/question-sets` | Search, sort, and paginate the current host's question sets | login | 200, 400, 401, 403 |
 | POST | `/question-sets` | Create a question set | login | 201, 400, 401, 403, 409 |
-| GET | `/question-sets/{id}` | Read a question set owned by the current host | login | 200, 401, 403, 404 |
-| PATCH | `/question-sets/{id}` | Update a question set title or subject | login | 200, 400, 401, 403, 404 |
+| GET | `/question-sets/{id}` | Read a question set owned by the current host | login | 200, 400, 401, 403, 404 |
+| PATCH | `/question-sets/{id}` | Update a question set title or subject | login | 200, 400, 401, 403, 404, 409 |
 | DELETE | `/question-sets/{id}` | Delete a question set | login | 204, 401, 403, 404, 409 |
+| GET | `/question-sets/{id}/questions` | List a question set's questions | login | 200, 400, 401, 403, 404 |
+| POST | `/question-sets/{id}/questions` | Add a question and its choices | login | 201, 400, 401, 403, 404, 409 |
+| PATCH | `/question-sets/{id}/questions/{questionId}` | Update a question and its choices | login | 200, 400, 401, 403, 404, 409 |
+| DELETE | `/question-sets/{id}/questions/{questionId}` | Delete a question | login | 204, 401, 403, 404, 409 |
+| PUT | `/question-sets/{id}/cover` | Upload a question set cover | login | 200, 400, 401, 403, 404, 409, 413 |
 
 ## Sessions
 
@@ -43,8 +48,10 @@ Every error answers `{ "error": { "code": "...", "message": "..." } }`. "Login" 
 |---|---|---|---|---|
 | POST | `/sessions` | Start a waiting game session | login | 201, 400, 401, 403, 404 |
 | GET | `/sessions/{code}` | Read a game session by its join code | nothing | 200, 400, 404 |
-| PATCH | `/sessions/{code}` | Activate or close a game session (host only) | login | 200, 400, 401, 403, 404, 409 |
+| PATCH | `/sessions/{code}` | Start or close a game, or open the next question (host only) | login | 200, 400, 401, 403, 404, 409 |
 | GET | `/sessions/{code}/players` | List players in a session | nothing | 200, 400, 404 |
 | POST | `/sessions/{code}/players` | Join or rejoin a session | login | 200, 201, 400, 401, 404, 409 |
-| GET | `/sessions/{code}/questions` | List questions for an active session player | login | 200, 401, 403, 404, 409 |
+| GET | `/sessions/{code}/question` | Get the current question for a seated player | login | 200, 401, 403, 404, 409 |
 | POST | `/sessions/{code}/answers` | Submit one answer for a question | login | 201, 400, 401, 403, 404, 409 |
+| GET | `/sessions/{code}/leaderboard` | Get a session leaderboard | nothing | 200, 400, 404 |
+
