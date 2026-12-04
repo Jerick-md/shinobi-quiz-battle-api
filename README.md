@@ -51,6 +51,8 @@ npm run dev
 | DB_NAME | your_game_slug | Database name: your game slug, with underscores |
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
+| DATABASE_URL | (provider URL) | Optional PostgreSQL connection URL; when set, the `DB_*` values are not needed outside tests. |
+| DB_SSL | false | Set to `true` to require TLS when connecting with `DATABASE_URL`. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
 | JWT_SECRET | a long random value | Secret used to sign account bearer tokens. |
 | CORS_ORIGINS | http://localhost:5173 | Comma-separated browser origins allowed to call the API. |
@@ -143,9 +145,23 @@ A player is considered to have completed the game after answering every question
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm test | Runs Jest unit and HTTP tests against a separate test database |
+| npm run test:coverage | Runs the test suite and reports source-line coverage |
 | npm run docs:api | Regenerates the API reference from the OpenAPI contract |
 | npm run docs:dictionary | Regenerates the database dictionary from PostgreSQL |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## How to run the tests
+
+Install PostgreSQL locally and configure the `DB_*` values in `.env`. Jest sets
+`NODE_ENV=test`; the test database is `${DB_NAME}_test`, and each run rebuilds
+it with migrations and seed data. Tests never use `DATABASE_URL`, even when it
+is present, so test configuration must include the local `DB_*` settings.
+Running the tests drops and recreates the test database; do not set `DB_NAME`
+to a database containing data you need to keep.
+
+Run `npm test` for the unit and HTTP tests, or `npm run test:coverage` to include
+the coverage report. HTTP tests use the seeded demo accounts and password
+`Shinobi2026Demo`; they do not need the development database's demo data.
 
 ## Demo accounts
 

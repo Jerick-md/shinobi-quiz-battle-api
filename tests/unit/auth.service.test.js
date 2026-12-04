@@ -93,14 +93,28 @@ test('login returns a bearer token without the hash for matching credentials', a
   expect(result.user).not.toHaveProperty('password_hash');
 });
 
-test('login uses one unauthorized error for unknown users and wrong passwords', async () => {
-  userRepository.findForLogin.mockResolvedValue(null);
+test('login uses the same unauthorized error for unknown users and wrong passwords', async () => {
+  userRepository.findForLogin
+    .mockResolvedValueOnce(null)
+    .mockResolvedValueOnce(account);
   jest.spyOn(password, 'matches').mockResolvedValue(false);
 
-  await expect(authService.login({
-    school_id: '0000-0000',
-    password: 'Wrong-Pass-2026',
-  })).rejects.toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS' });
+  const failures = await Promise.all([
+    authService.login({
+      school_id: '0000-0000',
+      password: 'Wrong-Pass-2026',
+    }).then(() => null, (error) => error),
+    authService.login({
+      school_id: account.school_id,
+      password: 'Wrong-Pass-2026',
+    }).then(() => null, (error) => error),
+  ]);
+
+  expect(failures.map(({ status, code, message }) => ({ status, code, message })))
+    .toEqual([
+      { status: 401, code: 'INVALID_CREDENTIALS', message: 'Wrong school ID or password.' },
+      { status: 401, code: 'INVALID_CREDENTIALS', message: 'Wrong school ID or password.' },
+    ]);
 });
 
 test('me returns unauthorized for an account that no longer exists', async () => {
