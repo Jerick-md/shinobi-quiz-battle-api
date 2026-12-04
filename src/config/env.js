@@ -6,7 +6,7 @@ const REQUIRED = [
   'JWT_SECRET',
   'CORS_ORIGINS',
 ];
-if (!process.env.DATABASE_URL) {
+if (!process.env.DATABASE_URL || process.env.NODE_ENV === 'test') {
   REQUIRED.push('DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD');
 }
 const missing = REQUIRED.filter((key) => !process.env[key]);
@@ -30,6 +30,7 @@ module.exports = {
   corsOrigins: process.env.CORS_ORIGINS.split(',').map((o) => o.trim()),
   db: {
     url: process.env.DATABASE_URL,
+    ssl: process.env.DB_SSL === 'true',
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
     name: process.env.DB_NAME,
