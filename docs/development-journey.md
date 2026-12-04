@@ -91,7 +91,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   command and test instructions.
 - Evidence: [Deployment prep commit](https://github.com/Jerick-md/shinobi-quiz-battle-api/commit/4a2118f)
   · [Tests commit](https://github.com/Jerick-md/shinobi-quiz-battle-api/commit/039d426)
-  · Deployment-prep and tests PRs pending.
+  · Merged PRs #7–#9.
 - Problem I hit: A test environment with `DATABASE_URL` could otherwise direct tests
   at a non-test database.
 - How I solved it: Test mode requires the local `DB_*` settings and explicitly selects
@@ -111,6 +111,29 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   repository check.
 
 ## M5 · API documentation and deployment
+- Date worked: Dec 4, 2026
+- Goal: Document every API operation and make the deployed service easy to use.
+- What I built: Completed the OpenAPI contract with request examples and response
+  schemas, checked the Swagger UI route, regenerated the API reference, and added
+  the Render Postman environment, README deployment instructions, docs link, and
+  GitHub Actions check badge.
+- Evidence: `feature/api-docs` and `feature/deploy` branches; PRs pending.
+- Problem I hit: The live Postman game flow creates accounts and a game in the
+  production database.
+- How I handled it: Added an environment template without secrets and checked
+  the live health endpoint, but left the data-changing live game flow for an
+  explicitly approved run.
+- Decision I made and why: Keep deployment secrets out of the repository and
+  document that free Render PostgreSQL expires after 30 days and uploaded
+  images are not persistent.
+- What I would explain to a classmate: OpenAPI describes requests and responses
+  in a machine-readable contract; Swagger UI renders that contract into an
+  interactive API page.
+- Verification: The documentation test checks operation summaries, responses,
+  and request examples. The live health endpoint reported the database up.
+- AI tools: I used Copilot to complete the contract, generate the reference,
+  and prepare the deployment documentation. I reviewed the changes and ran the
+  repository checks.
 
 ## M6 · The SE1 portfolio and the release
 

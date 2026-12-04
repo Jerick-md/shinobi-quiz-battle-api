@@ -1,9 +1,14 @@
 # SHINOBI QUIZ BATTLE API
 
+[![CS 313 check](https://github.com/Jerick-md/shinobi-quiz-battle-api/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Jerick-md/shinobi-quiz-battle-api/actions/workflows/check.yml)
+
 Backend API for ** Shinobi Quiz Battle **, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
-- Live API: https://shinobi-quiz-battle-api.onrender.com/api/v1
+Live API: https://shinobi-quiz-battle-api.onrender.com/api/v1
+
+Interactive API documentation: [Swagger UI](https://shinobi-quiz-battle-api.onrender.com/api/v1/docs/)
+
 - Developer: Jerick T.  Comedia (Jerick-md), BSCS 3-1
 - Group and game concept: Group 2
 
@@ -162,6 +167,24 @@ to a database containing data you need to keep.
 Run `npm test` for the unit and HTTP tests, or `npm run test:coverage` to include
 the coverage report. HTTP tests use the seeded demo accounts and password
 `Shinobi2026Demo`; they do not need the development database's demo data.
+
+## Deploying to Render
+
+The [Render Blueprint](render.yaml) creates the web service and PostgreSQL
+database. In Render, choose **New → Blueprint** and select this repository.
+Supply `HUB_API_KEY`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD`
+when prompted; use a long random Hub key and an admin password of at least 12
+characters. Keep these values in Render's environment settings, not in this
+repository. Render generates `JWT_SECRET`.
+
+The service runs migrations and creates the admin account at startup; it does
+not load demo seed data. Check
+[`/health`](https://shinobi-quiz-battle-api.onrender.com/api/v1/health) after
+deployment and confirm the database is up. To use the Postman collection,
+import `postman/Render.postman_environment.json` and enter the Hub key in that
+environment. The free PostgreSQL database expires 30 days after creation, and
+uploaded cover images may disappear when the service restarts because the free
+service has no persistent disk.
 
 ## Demo accounts
 
