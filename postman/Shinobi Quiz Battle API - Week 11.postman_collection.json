@@ -855,7 +855,7 @@
       ]
     },
     {
-      "name": "Module 2 - Sessions and Joining",
+      "name": "Play a whole game",
       "item": [
         {
           "name": "01 - Host starts a game",
@@ -865,7 +865,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Host can start a game - 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.collectionVariables.set(\"code\", response.joinCode);\r\n\r\npm.test(\"Game code is saved\", function () {\r\n    pm.expect(pm.collectionVariables.get(\"code\")).to.be.a(\"string\");\r\n    pm.expect(pm.collectionVariables.get(\"code\")).to.match(/^[1-9][0-9]{5}$/);\r\n});"
+                  "pm.test(\"Host can start a game - 201\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\npm.collectionVariables.set(\"code\", response.joinCode);\r\n\r\npm.test(\"Game code is saved\", function () {\r\n    pm.expect(pm.collectionVariables.get(\"code\")).to.be.a(\"string\");\r\n    pm.expect(pm.collectionVariables.get(\"code\")).to.match(/^[1-9][0-9]{5}$/);\r\n});\npm.collectionVariables.set(\"gameSince\", new Date().toISOString());"
                 ]
               }
             }
@@ -1229,6 +1229,44 @@
           "response": []
         },
         {
+          "name": "08a - Second player joins",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerTwoToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/players",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"RockLee\",\n  \"avatar\": \"rock-lee\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second player joins - 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "10 - The host starts the game",
           "event": [
             {
@@ -1255,7 +1293,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"status\": \"ACTIVE\"\r\n}",
+              "raw": "{\n  \"status\": \"RUNNING\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1350,7 +1388,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"status\": \"ACTIVE\"\r\n}",
+              "raw": "{\n  \"status\": \"RUNNING\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1371,282 +1409,7 @@
           "response": []
         },
         {
-          "name": "13 - Player loads active questions",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{playerToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/sessions/{{code}}/questions",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "sessions",
-                "{{code}}",
-                "questions"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Active player can read questions - 200\", () => pm.response.to.have.status(200));\npm.test(\"Questions and options are returned without answers\", () => {\n  const questions = pm.response.json().questions;\n  pm.expect(questions).to.have.lengthOf(5);\n  pm.expect(questions[0]).to.have.property(\"options\");\n  pm.expect(questions[0]).to.not.have.property(\"correctIndex\");\n});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "14 - Player answers question 1",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{playerToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/sessions/{{code}}/answers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "sessions",
-                "{{code}}",
-                "answers"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"questionId\": 1,\n  \"selectedIndex\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Question 1 answer is recorded - 201\", () => pm.response.to.have.status(201));\npm.test(\"Player has not completed all questions yet\", () => pm.expect(pm.response.json().completed).to.eql(false));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "15 - Player answers question 2",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{playerToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/sessions/{{code}}/answers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "sessions",
-                "{{code}}",
-                "answers"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"questionId\": 2,\n  \"selectedIndex\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Question 2 answer is recorded - 201\", () => pm.response.to.have.status(201));\npm.test(\"Player has not completed all questions yet\", () => pm.expect(pm.response.json().completed).to.eql(false));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "16 - Player answers question 3",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{playerToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/sessions/{{code}}/answers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "sessions",
-                "{{code}}",
-                "answers"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"questionId\": 3,\n  \"selectedIndex\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Question 3 answer is recorded - 201\", () => pm.response.to.have.status(201));\npm.test(\"Player has not completed all questions yet\", () => pm.expect(pm.response.json().completed).to.eql(false));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "17 - Player answers question 4",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{playerToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/sessions/{{code}}/answers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "sessions",
-                "{{code}}",
-                "answers"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"questionId\": 4,\n  \"selectedIndex\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Question 4 answer is recorded - 201\", () => pm.response.to.have.status(201));\npm.test(\"Player has not completed all questions yet\", () => pm.expect(pm.response.json().completed).to.eql(false));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "18 - Player answers question 5",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{playerToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/sessions/{{code}}/answers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "sessions",
-                "{{code}}",
-                "answers"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"questionId\": 5,\n  \"selectedIndex\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Question 5 answer is recorded - 201\", () => pm.response.to.have.status(201));\npm.test(\"Player is complete after every question\", () => pm.expect(pm.response.json().completed).to.eql(true));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "19 - Host closes the game",
+          "name": "14 - Host cannot skip a question",
           "request": {
             "method": "PATCH",
             "header": [
@@ -1659,16 +1422,778 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}/sessions/{{code}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "sessions",
-                "{{code}}"
-              ]
-            },
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Skipping a question is rejected\", () => pm.response.to.have.status(409));\npm.test(\"Error identifies the skipped question\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_NEXT_QUESTION\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 - Player loads question 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/question"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Current question 1 is returned\", () => pm.response.to.have.status(200));\nconst q = pm.response.json();\npm.collectionVariables.set(\"currentQuestionId\", q.question_id);\npm.collectionVariables.set(\"currentChoiceId\", q.choices[0].choice_id);\npm.test(\"Question excludes its answer key\", () => { pm.expect(q).to.not.have.property(\"correctIndex\"); pm.expect(q.choices[0]).to.not.have.property(\"is_correct\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 - Player answers question 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Player answer 1 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Server returns a score, not a client score\", () => pm.expect(pm.response.json().points_awarded).to.be.a(\"number\"));\npm.test(\"Player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 - Duplicate answer is rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"A second answer for one question is rejected\", () => pm.response.to.have.status(409));\npm.test(\"Duplicate answer has the expected code\", () => pm.expect(pm.response.json().error.code).to.eql(\"ANSWER_ALREADY_SUBMITTED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 - Second player answers question 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerTwoToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second player answer 1 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Second player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 - Host opens question 2",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Only the next question opens\", () => pm.response.to.have.status(200));\npm.test(\"Server advances to position 2\", () => pm.expect(pm.response.json().currentPosition).to.eql(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 - Player loads question 2",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/question"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Current question 2 is returned\", () => pm.response.to.have.status(200));\nconst q = pm.response.json();\npm.collectionVariables.set(\"currentQuestionId\", q.question_id);\npm.collectionVariables.set(\"currentChoiceId\", q.choices[0].choice_id);\npm.test(\"Question excludes its answer key\", () => { pm.expect(q).to.not.have.property(\"correctIndex\"); pm.expect(q.choices[0]).to.not.have.property(\"is_correct\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 - Player answers question 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Player answer 2 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Server returns a score, not a client score\", () => pm.expect(pm.response.json().points_awarded).to.be.a(\"number\"));\npm.test(\"Player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 - Second player answers question 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerTwoToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second player answer 2 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Second player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 - Host opens question 3",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Only the next question opens\", () => pm.response.to.have.status(200));\npm.test(\"Server advances to position 3\", () => pm.expect(pm.response.json().currentPosition).to.eql(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 - Player loads question 3",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/question"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Current question 3 is returned\", () => pm.response.to.have.status(200));\nconst q = pm.response.json();\npm.collectionVariables.set(\"currentQuestionId\", q.question_id);\npm.collectionVariables.set(\"currentChoiceId\", q.choices[0].choice_id);\npm.test(\"Question excludes its answer key\", () => { pm.expect(q).to.not.have.property(\"correctIndex\"); pm.expect(q.choices[0]).to.not.have.property(\"is_correct\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25 - Player answers question 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Player answer 3 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Server returns a score, not a client score\", () => pm.expect(pm.response.json().points_awarded).to.be.a(\"number\"));\npm.test(\"Player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26 - Second player answers question 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerTwoToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second player answer 3 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Second player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27 - Host opens question 4",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Only the next question opens\", () => pm.response.to.have.status(200));\npm.test(\"Server advances to position 4\", () => pm.expect(pm.response.json().currentPosition).to.eql(4));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28 - Player loads question 4",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/question"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Current question 4 is returned\", () => pm.response.to.have.status(200));\nconst q = pm.response.json();\npm.collectionVariables.set(\"currentQuestionId\", q.question_id);\npm.collectionVariables.set(\"currentChoiceId\", q.choices[0].choice_id);\npm.test(\"Question excludes its answer key\", () => { pm.expect(q).to.not.have.property(\"correctIndex\"); pm.expect(q.choices[0]).to.not.have.property(\"is_correct\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29 - Player answers question 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Player answer 4 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Server returns a score, not a client score\", () => pm.expect(pm.response.json().points_awarded).to.be.a(\"number\"));\npm.test(\"Player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "30 - Second player answers question 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerTwoToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second player answer 4 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Second player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 - Host opens question 5",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Only the next question opens\", () => pm.response.to.have.status(200));\npm.test(\"Server advances to position 5\", () => pm.expect(pm.response.json().currentPosition).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "32 - Player loads question 5",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/question"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Current question 5 is returned\", () => pm.response.to.have.status(200));\nconst q = pm.response.json();\npm.collectionVariables.set(\"currentQuestionId\", q.question_id);\npm.collectionVariables.set(\"currentChoiceId\", q.choices[0].choice_id);\npm.test(\"Question excludes its answer key\", () => { pm.expect(q).to.not.have.property(\"correctIndex\"); pm.expect(q.choices[0]).to.not.have.property(\"is_correct\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "33 - Player answers question 5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Player answer 5 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Server returns a score, not a client score\", () => pm.expect(pm.response.json().points_awarded).to.be.a(\"number\"));\npm.test(\"Player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34 - Second player answers question 5",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerTwoToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}/answers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{currentQuestionId}}\",\n  \"choice_id\": \"{{currentChoiceId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Second player answer 5 is accepted\", () => pm.response.to.have.status(201));\npm.test(\"Second player completion matches final question\", () => pm.expect(pm.response.json().completed).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35 - Host cannot advance past the last question",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_position\": 6\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"No question exists after the last one\", () => pm.response.to.have.status(409));\npm.test(\"End-of-game error is explicit\", () => pm.expect(pm.response.json().error.code).to.eql(\"NO_MORE_QUESTIONS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36 - Host closes the game",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/sessions/{{code}}",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"status\": \"CLOSED\"\n}",
@@ -1686,7 +2211,52 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Host closes a completed game - 200\", () => pm.response.to.have.status(200));\npm.test(\"Game has an end time\", () => pm.expect(pm.response.json().endTime).to.be.a(\"string\"));"
+                  "pm.test(\"Host closes the game\", () => pm.response.to.have.status(200));\npm.test(\"End time is recorded\", () => pm.expect(pm.response.json().endTime).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "37 - Read the leaderboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/sessions/{{code}}/leaderboard?limit=10"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Leaderboard is returned\", () => pm.response.to.have.status(200));\nconst board = pm.response.json();\npm.test(\"Both completed players are ranked\", () => { pm.expect(board.data).to.have.lengthOf(2); pm.expect(board.data.every(p => p.completed)).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38 - Hub reads the finished game",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Hub-Key",
+                "value": "{{hubKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/results?since={{gameSince}}"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Hub results are returned\", () => pm.response.to.have.status(200));\nconst result = pm.response.json().results.find(g => g.session_code === pm.collectionVariables.get(\"code\"));\npm.test(\"The finished game and completed players appear\", () => { pm.expect(result).to.be.an(\"object\"); pm.expect(result.players.filter(p => p.completed)).to.have.lengthOf(2); });"
                 ]
               }
             }

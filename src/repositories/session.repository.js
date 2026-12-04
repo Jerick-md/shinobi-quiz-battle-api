@@ -10,9 +10,11 @@ async function findAll() {
   });
 }
 
-async function findByCode(joinCode) {
+async function findByCode(joinCode, transaction, lock) {
   return GameSession.findOne({
     where: { joinCode },
+    transaction,
+    lock,
   });
 }
 
@@ -20,8 +22,8 @@ async function create(data, transaction) {
   return GameSession.create(data, { transaction });
 }
 
-async function update(session, changes) {
-  return session.update(changes);
+async function update(session, changes, transaction) {
+  return session.update(changes, { transaction });
 }
 
 async function findPlayers(sessionId) {

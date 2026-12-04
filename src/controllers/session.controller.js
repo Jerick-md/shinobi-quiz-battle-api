@@ -28,14 +28,29 @@ async function get(req, res) {
 async function changeStatus(req, res) {
   const params = matchedData(req, { locations: ['params'] });
   const body = matchedData(req, { locations: ['body'] });
+  const changes = {};
+  if (body.status !== undefined) changes.status = body.status;
+  if (body.current_position !== undefined) {
+    changes.currentPosition = body.current_position;
+  }
 
   const session = await sessionService.changeStatus(
     params.code,
-    body.status,
+    changes,
     req.user
   );
 
   return res.status(200).json(session);
+}
+
+async function leaderboard(req, res) {
+  const params = matchedData(req, { locations: ['params'] });
+  const query = matchedData(req, { locations: ['query'] });
+  const result = await sessionService.getLeaderboard(
+    params.code,
+    query.limit || 10
+  );
+  return res.status(200).json(result);
 }
 
 async function join(req, res) {
@@ -75,6 +90,7 @@ module.exports = {
   create,
   get,
   changeStatus,
+  leaderboard,
   join,
   listPlayers,
 };

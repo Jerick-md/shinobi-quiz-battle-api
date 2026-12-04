@@ -40,6 +40,12 @@ async function findFinishedGamePlayers(since) {
       p.nickname,
       p.chakra AS score,
       (
+        (
+          SELECT COUNT(*)
+          FROM "Question" q
+          WHERE q."questionSetId" = gs."questionSetId"
+        ) > 0
+        AND
         COUNT(DISTINCT a."questionId") >= (
           SELECT COUNT(*)
           FROM "Question" q

@@ -35,7 +35,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   ownership and used-set protections; server-assigned question positions; and PNG/JPEG cover
   uploads limited to 1 MB. Added a migration, API documentation, tests, and Question bank
   examples to the Postman collection.
-- Evidence: [Pull request](add-link-after-opening)
+- Evidence: [PR #5](https://github.com/Jerick-md/shinobi-quiz-battle-api/pull/5)
 - Problem I hit: Postman could not resolve uploaded fixture files when Newman ran the collection
   from the repository root.
 - How I solved it: Updated the collection's file sources to use paths from the repository root,
@@ -51,6 +51,34 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   tests and the repository's automatic check.
 
 ## M3 · Gameplay
+- Date worked: Dec 4, 2026
+- Goal: Make question order, answer timing, score, and the leaderboard server-controlled.
+- What I built: Added a migration for `current_position` and `question_started_at`;
+  starting a game opens question 1, and hosts can advance only one position at a time.
+  Players see only the current question and can submit its `question_id` and `choice_id`.
+  The server records answer time, calculates speed-based points, enforces one answer per
+  player per question, and returns a ranked leaderboard. `/results` continues to mark a
+  player complete only after every question has been answered.
+- Evidence: [Gameplay PR](pending)
+- Problem I hit: The previous gameplay API returned every question at once and accepted
+  a selected index, while the new flow needs one shared question and timer for the session.
+- How I solved it: Store the current position and its server timestamp on the game session,
+  lock the session while accepting an answer or advancing, and use an atomic score increment
+  in the same transaction as the answer insert.
+- Decision I made and why: Keep choices in the existing options array and define `choice_id`
+  as the choice's 1-based position within that question, avoiding a new choices table while
+  giving the gameplay API an explicit choice identifier.
+- Changes to my Week 7 endpoint table: Replaced `GET /sessions/:code/questions` with
+  `GET /sessions/:code/question` so players cannot load future questions; changed
+  `POST /sessions/:code/answers` from `questionId`/`selectedIndex` to
+  `question_id`/`choice_id` and removed client-controlled timing or scoring; expanded
+  `PATCH /sessions/:code` to open only the next `current_position` and start the game as
+  `RUNNING`; added `GET /sessions/:code/leaderboard?limit=10`.
+- What I would explain to a classmate: Store answer time on the server and increment score
+  in a transaction, because request fields can be edited and concurrent updates can lose points.
+- AI tools: I used Copilot to implement the gameplay flow, write focused tests, and update
+  the API contract, README, Postman collection, and this entry. I verified the behavior with
+  the Jest suite and the collection's full-game workflow.
 
 ## M4 · Automated tests and server preparation
 

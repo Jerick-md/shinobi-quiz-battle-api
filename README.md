@@ -100,11 +100,23 @@ server assigns question positions. Sets with a game session cannot be edited.
 | GET | `/sessions/:code` | Public | Read a game session using its join code |
 | GET | `/sessions/:code/players` | Public | List players in a game session |
 | POST | `/sessions/:code/players` | Authenticated user | Join or rejoin a game session |
-| PATCH | `/sessions/:code` | HOST | Change the game session status |
-| GET | `/sessions/:code/questions` | Joined player | Read active-session questions and choices |
-| POST | `/sessions/:code/answers` | Joined player | Submit an answer; the server calculates correctness and completion |
+| PATCH | `/sessions/:code` | HOST | Start/close the game or advance to the next question |
+| GET | `/sessions/:code/question` | Joined player | Read only the current question and its choices |
+| POST | `/sessions/:code/answers` | Joined player | Submit `question_id` and `choice_id`; the server checks correctness and score |
+| GET | `/sessions/:code/leaderboard?limit=10` | Public | Read ranked player scores |
 
 **Note:** `:id` is the question set ID. `:code` is the six-digit game session join code.
+
+When a host changes a session to `RUNNING`, the server opens question position 1
+and records `question_started_at`. The host advances with
+`PATCH /sessions/:code` and `{ "current_position": 2 }`; only the next position
+is accepted. A `choice_id` is the 1-based position of a choice in the current
+question's `choices` array. The answer body contains only `question_id` and
+`choice_id`; the server measures elapsed time and determines correctness.
+
+Each correct answer is worth up to 1000 points:
+`round(1000 × (1 − elapsed_ms / (2 × time_limit_ms)))`. Wrong or late answers
+earn 0. Tied scores share competition ranks (1, 2, 2, 4).
 
 ## What "completed" means in my game
 

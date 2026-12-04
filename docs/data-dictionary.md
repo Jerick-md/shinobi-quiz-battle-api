@@ -1,6 +1,6 @@
 # Data dictionary
 
-Generated from the database by `npm run docs:dictionary` on 2026-12-03, then described by hand.
+Generated from the database by `npm run docs:dictionary` on 2026-12-04, then described by hand.
 
 ### `Answer`
 
@@ -21,10 +21,12 @@ Generated from the database by `npm run docs:dictionary` on 2026-12-03, then des
 | `hostId` | integer | no |  | ; FK FOREIGN KEY ("hostId") REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE | Host account running the session. |
 | `questionSetId` | integer | no |  | ; FK FOREIGN KEY ("questionSetId") REFERENCES "QuestionSet"("questionSetId") ON UPDATE CASCADE ON DELETE RESTRICT | Question set used by this session. |
 | `joinCode` | character varying(20) | no |  | ; UNIQUE (uq_game_session_join_code) | Unique code players enter to join the session. |
-| `status` | character varying(20) | no |  |  | Session lifecycle state: WAITING, ACTIVE, or CLOSED. |
+| `status` | character varying(20) | no |  |  | Session lifecycle state: WAITING, RUNNING, or CLOSED. |
 | `timeLimit` | integer | no |  |  | Default time limit for the session, in seconds. |
 | `startTime` | timestamp with time zone | yes |  |  | Time the host activated the session. |
 | `endTime` | timestamp with time zone | yes |  |  | Time the host closed the session. |
+| `current_position` | integer | yes |  |  | Position of the question currently open in the session. |
+| `question_started_at` | timestamp with time zone | yes |  |  | Server timestamp when the current question opened. |
 
 ### `Player`
 
@@ -41,14 +43,14 @@ Generated from the database by `npm run docs:dictionary` on 2026-12-03, then des
 
 | Column | Type | Null | Default | Keys and rules | Description |
 |---|---|---|---|---|---|
-| `questionId` | integer | no | auto number | ; PK | Unique identifier for a question. |
-| `questionSetId` | integer | no |  | ; FK FOREIGN KEY ("questionSetId") REFERENCES "QuestionSet"("questionSetId") ON UPDATE CASCADE ON DELETE CASCADE | Set that contains this question. |
-| `position` | integer | no |  | ; UNIQUE (uq_question_set_position) | Server-assigned display order within the question set. |
+| `questionId` | integer | no |  | ; PK | Unique identifier for a question. |
+| `questionSetId` | integer | no |  | ; FK FOREIGN KEY ("questionSetId") REFERENCES "QuestionSet"("questionSetId") ON UPDATE CASCADE ON DELETE CASCADE; UNIQUE (uq_question_set_position) | Set that contains this question. |
 | `text` | text | no |  |  | Question prompt shown to players. |
 | `type` | character varying(30) | no |  |  | Question format, such as multiple-choice. |
 | `correctIndex` | integer | no |  |  | Zero-based index of the correct option; never sent to players. |
 | `timeLimit` | integer | no |  |  | Time allowed for this question, in seconds. |
 | `options` | ARRAY | yes |  |  | Ordered answer choices shown without the correct index. |
+| `position` | integer | no |  | ; UNIQUE (uq_question_set_position) | Server-assigned display order within the question set. |
 
 ### `QuestionSet`
 
@@ -88,3 +90,4 @@ Generated from the database by `npm run docs:dictionary` on 2026-12-03, then des
 | `email` | character varying(100) | no |  | ; UNIQUE (users_email_key) | Unique email address for the account. |
 | `role` | character varying(20) | no |  |  | Authorization role: PLAYER, HOST, or ADMIN. |
 | `password_hash` | character varying(60) | yes |  |  | bcrypt hash used only to verify login passwords. |
+
