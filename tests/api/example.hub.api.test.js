@@ -35,3 +35,9 @@ describe('CORS', () => {
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
+
+test('Helmet sets secure headers and permits cross-origin uploads', async () => {
+  const res = await request(app).get('/api/v1/health');
+  expect(res.headers['x-content-type-options']).toBe('nosniff');
+  expect(res.headers['cross-origin-resource-policy']).toBe('cross-origin');
+});
