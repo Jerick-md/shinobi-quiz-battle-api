@@ -158,6 +158,7 @@ test('question creation validates one correct choice and assigns the position', 
       ],
     });
   expect(invalid.status).toBe(400);
+  expect(invalid.body.error.code).toBe('VALIDATION_FAILED');
 
   const list = await request(app)
     .get('/api/v1/question-sets/9002/questions')
