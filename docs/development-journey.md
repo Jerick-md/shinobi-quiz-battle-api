@@ -111,7 +111,7 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   repository check.
 
 ## M5 · API documentation and deployment
-- Date worked: Dec 4, 2026
+- Date worked: Dec 4-5, 2026
 - Goal: Document every API operation and make the deployed service easy to use.
 - What I built: Completed the OpenAPI contract with request examples and response
   schemas, checked the Swagger UI route, regenerated the API reference, and added
@@ -121,16 +121,19 @@ One entry per milestone, written the week you did it. Newest at the bottom.
 - Problem I hit: The live Postman game flow creates accounts and a game in the
   production database.
 - How I handled it: Added an environment template without secrets and checked
-  the live health endpoint, but left the data-changing live game flow for an
-  explicitly approved run.
+  the live health endpoint. The data-changing live flow remains unrun because
+  the production admin and Hub credentials are not available in this workspace.
 - Decision I made and why: Keep deployment secrets out of the repository and
   document that free Render PostgreSQL expires after 30 days and uploaded
-  images are not persistent.
+  images are not persistent. The exact expiry date still needs confirmation
+  from the Render database creation date.
 - What I would explain to a classmate: OpenAPI describes requests and responses
   in a machine-readable contract; Swagger UI renders that contract into an
   interactive API page.
-- Verification: The documentation test checks operation summaries, responses,
-  and request examples. The live health endpoint reported the database up.
+- Verification: `npm test` passed all 54 tests. `npm run check` passed all
+  criteria, including M (26 documented operations and Swagger UI) and N (live
+  API and database health). `/api/v1/health` reported the database up on
+  Dec 5, 2026.
 - AI tools: I used Copilot to complete the contract, generate the reference,
   and prepare the deployment documentation. I reviewed the changes and ran the
   repository checks.
