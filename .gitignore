@@ -16,6 +16,7 @@ Thumbs.db
 .postman/
 /postman/collections/
 /postman/globals/
+/postman/environments/
 
 coverage/
 uploads/*/*
