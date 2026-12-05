@@ -182,3 +182,62 @@ test('admins receive a not-found error for an unknown account', async () => {
   expect(res.status).toBe(404);
   expect(res.body.error.code).toBe('USER_NOT_FOUND');
 });
+
+test('a signed-in user can change their password only after verifying the current one', async () => {
+  const invalidCurrentPassword = await request(app)
+    .patch('/api/v1/auth/password')
+    .set('Authorization', token)
+    .send({
+      current_password: 'WrongCurrent123',
+      new_password: 'ChangedPassword123!',
+    });
+
+  expect(invalidCurrentPassword.status).toBe(401);
+  expect(invalidCurrentPassword.body.error.code).toBe('INVALID_CREDENTIALS');
+
+  const changed = await request(app)
+    .patch('/api/v1/auth/password')
+    .set('Authorization', token)
+    .send({
+      current_password: newUser.password,
+      new_password: 'ChangedPassword123!',
+    });
+
+  expect(changed.status).toBe(204);
+  expect(changed.text).toBe('');
+
+  const oldLogin = await request(app).post('/api/v1/auth/login').send({
+    school_id: newUser.school_id,
+    password: newUser.password,
+  });
+  const newLogin = await request(app).post('/api/v1/auth/login').send({
+    school_id: newUser.school_id,
+    password: 'ChangedPassword123!',
+  });
+
+  expect(oldLogin.status).toBe(401);
+  expect(newLogin.status).toBe(200);
+  expect(newLogin.body.user.user_id).toBe(userId);
+  expect(newLogin.text).not.toContain('password_hash');
+});
+
+test('password changes require authentication and a valid new password', async () => {
+  const unauthenticated = await request(app)
+    .patch('/api/v1/auth/password')
+    .send({
+      current_password: newUser.password,
+      new_password: 'ChangedPassword123!',
+    });
+  const weakPassword = await request(app)
+    .patch('/api/v1/auth/password')
+    .set('Authorization', token)
+    .send({
+      current_password: newUser.password,
+      new_password: 'weak',
+    });
+
+  expect(unauthenticated.status).toBe(401);
+  expect(unauthenticated.body.error.code).toBe('AUTH_REQUIRED');
+  expect(weakPassword.status).toBe(400);
+  expect(weakPassword.body.error.code).toBe('VALIDATION_FAILED');
+});

@@ -5,6 +5,26 @@ const { body, param } = require('express-validator');
 // bcrypt reads only the first 72 BYTES, so we also limit the byte length.
 const PASSWORD_MAX_BYTES = 72;
 
+function passwordRules(field) {
+  const label = field === 'password' ? 'Password' : 'New password';
+
+  return [
+    body(field)
+      .isString()
+      .withMessage(`${label} must be text.`)
+      .bail()
+      .isLength({ min: 8, max: 72 })
+      .withMessage(`${label} must contain 8 to 72 characters.`)
+      .bail()
+      .custom((value) => Buffer.byteLength(value, 'utf8') <= PASSWORD_MAX_BYTES)
+      .withMessage(`${label} is too long.`)
+      .matches(/[A-Za-z]/)
+      .withMessage(`${label} must contain at least one letter.`)
+      .matches(/[0-9]/)
+      .withMessage(`${label} must contain at least one number.`),
+  ];
+}
+
 const registerRules = [
   body('school_id')
     .isString()
@@ -30,17 +50,7 @@ const registerRules = [
     .withMessage('Email must be a valid email address.')
     .toLowerCase(),
 
-  body('password')
-    .isString()
-    .withMessage('Password must be text.')
-    .isLength({ min: 8, max: 72 })
-    .withMessage('Password must contain 8 to 72 characters.')
-    .custom((value) => Buffer.byteLength(value, 'utf8') <= PASSWORD_MAX_BYTES)
-    .withMessage('Password is too long.')
-    .matches(/[A-Za-z]/)
-    .withMessage('Password must contain at least one letter.')
-    .matches(/[0-9]/)
-    .withMessage('Password must contain at least one number.'),
+  ...passwordRules('password'),
 
   // No rule for "role" on purpose: with matchedData(req), a "role" sent in the
   // body never reaches the service, so register always creates a PLAYER.
@@ -64,6 +74,21 @@ const loginRules = [
     .withMessage('Password is required.'),
 ];
 
+const changePasswordRules = [
+  body('current_password')
+    .isString()
+    .withMessage('Current password must be text.')
+    .bail()
+    .notEmpty()
+    .withMessage('Current password is required.')
+    .isLength({ max: 72 })
+    .withMessage('Current password must not exceed 72 characters.')
+    .bail()
+    .custom((value) => Buffer.byteLength(value, 'utf8') <= PASSWORD_MAX_BYTES)
+    .withMessage('Current password is too long.'),
+  ...passwordRules('new_password'),
+];
+
 const roleRules = [
   body('role')
     .isIn(['PLAYER', 'HOST', 'ADMIN'])
@@ -77,4 +102,10 @@ const idParam = [
     .toInt(),
 ];
 
-module.exports = { registerRules, loginRules, roleRules, idParam };
+module.exports = {
+  registerRules,
+  loginRules,
+  changePasswordRules,
+  roleRules,
+  idParam,
+};

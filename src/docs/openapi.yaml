@@ -591,6 +591,41 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /auth/password:
+    patch:
+      tags: [Accounts]
+      summary: Change the authenticated account's password
+      description: Current bearer tokens remain valid until they expire.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, new_password]
+              properties:
+                current_password:
+                  type: string
+                  maxLength: 72
+                new_password:
+                  type: string
+                  minLength: 8
+                  maxLength: 72
+                  description: Must contain at least one letter and one number.
+            example:
+              current_password: CurrentExample123
+              new_password: NewExamplePassword456!
+      responses:
+        '204':
+          description: Password changed. No response body.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /auth/me:
     get:
       tags: [Accounts]

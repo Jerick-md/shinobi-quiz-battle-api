@@ -67,6 +67,26 @@ async function login({ school_id, password: plain }) {
   };
 }
 
+async function changePassword(user, { current_password, new_password }) {
+  const account = await userRepository.findForLogin(user.school_id);
+  const currentPasswordMatches = await password.matches(
+    current_password,
+    account ? account.password_hash : null
+  );
+
+  if (!account || !currentPasswordMatches) {
+    throw unauthorized('Current password is incorrect.', 'INVALID_CREDENTIALS');
+  }
+
+  if (await password.matches(new_password, account.password_hash)) {
+    throw conflict('PASSWORD_UNCHANGED', 'Choose a password different from the current one.');
+  }
+
+  await userRepository.update(account, {
+    password_hash: await password.hash(new_password),
+  });
+}
+
 async function getMe(userId) {
   const user = await userRepository.findById(userId);
   if (!user) {
@@ -75,4 +95,4 @@ async function getMe(userId) {
   return toJson(user);
 }
 
-module.exports = { register, login, getMe, toJson };
+module.exports = { register, login, changePassword, getMe, toJson };

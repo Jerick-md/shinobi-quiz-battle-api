@@ -18,6 +18,7 @@ Every error answers `{ "error": { "code": "...", "message": "..." } }`. "Login" 
 |---|---|---|---|---|
 | POST | `/auth/register` | Register a player account | nothing | 201, 400, 409 |
 | POST | `/auth/login` | Exchange school ID and password for a bearer token | nothing | 200, 400, 401 |
+| PATCH | `/auth/password` | Change the authenticated account's password | login | 204, 400, 401, 409 |
 | GET | `/auth/me` | Get the account associated with the bearer token | login | 200, 401 |
 
 ## Users

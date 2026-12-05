@@ -76,7 +76,7 @@ Base URL: `http://localhost:3001/api/v1`
 
 ### Accounts and administration
 
-Register and log in at `/auth/register` and `/auth/login`. Send the returned token on protected endpoints as `Authorization: Bearer <token>`; `X-Demo-User` is not accepted as authentication. `GET /auth/me` returns the signed-in account. ADMIN users can list accounts and change other users' roles at `/users`.
+Register and log in at `/auth/register` and `/auth/login`. Send the returned token on protected endpoints as `Authorization: Bearer <token>`; `X-Demo-User` is not accepted as authentication. `GET /auth/me` returns the signed-in account. An authenticated user can change their own password with `PATCH /auth/password`, supplying `current_password` and `new_password`. Existing bearer tokens remain valid until they expire. ADMIN users can list accounts and change other users' roles at `/users`.
 
 ### Module 1 — Question Sets
 

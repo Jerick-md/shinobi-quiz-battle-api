@@ -30,4 +30,14 @@ function me(req, res) {
   res.status(200).json({ user: authService.toJson(req.account) });
 }
 
-module.exports = { register, login, me };
+async function changePassword(req, res, next) {
+  try {
+    const data = matchedData(req, { locations: ['body'] });
+    await authService.changePassword(req.user, data);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { register, login, me, changePassword };

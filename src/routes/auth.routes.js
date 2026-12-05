@@ -15,6 +15,15 @@ router.post('/register', rules.registerRules, validate, controller.register);
 // Log in with school ID and password. Answers with a token.
 router.post('/login', rules.loginRules, validate, controller.login);
 
+// Change the signed-in account's password after verifying the current one.
+router.patch(
+  '/password',
+  requireUser(),
+  rules.changePasswordRules,
+  validate,
+  controller.changePassword
+);
+
 // Who am I? Any logged-in account.
 router.get('/me', requireUser(), controller.me);
 
