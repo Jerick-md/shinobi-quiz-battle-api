@@ -24,6 +24,7 @@ test('documented operations have summaries and responses', async () => {
   for (const { op } of operations) {
     expect(op.tags?.length).toBeGreaterThan(0);
     expect(op.summary).toBeTruthy();
+    expect(Array.isArray(op.security)).toBe(true);
     expect(Object.keys(op.responses || {}).length).toBeGreaterThan(0);
     for (const [status, response] of Object.entries(op.responses)) {
       expect(response.$ref || response.description).toBeTruthy();
