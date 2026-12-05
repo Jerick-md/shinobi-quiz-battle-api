@@ -470,6 +470,7 @@ paths:
     get:
       tags: [Hub Contract]
       summary: Check API and database health
+      security: []
       responses:
         '200':
           description: API and database are available.
@@ -487,6 +488,7 @@ paths:
     get:
       tags: [Hub Contract]
       summary: Return the public game metadata
+      security: []
       responses:
         '200':
           description: Game title, developer, version, and player limits.
@@ -523,6 +525,7 @@ paths:
       tags: [Accounts]
       summary: Register a player account
       description: Registration always assigns PLAYER, ignoring any role in the body.
+      security: []
       requestBody:
         required: true
         content:
@@ -565,6 +568,7 @@ paths:
     post:
       tags: [Accounts]
       summary: Exchange school ID and password for a bearer token
+      security: []
       requestBody:
         required: true
         content:
@@ -1129,6 +1133,7 @@ paths:
     get:
       tags: [Sessions]
       summary: Read a game session by its join code
+      security: []
       responses:
         '200':
           description: Session state.
@@ -1202,6 +1207,7 @@ paths:
     get:
       tags: [Sessions]
       summary: List players in a session
+      security: []
       responses:
         '200':
           description: Player nicknames and Chakra totals.
@@ -1343,6 +1349,7 @@ paths:
     get:
       tags: [Sessions]
       summary: Get a session leaderboard
+      security: []
       parameters:
         - name: code
           in: path
