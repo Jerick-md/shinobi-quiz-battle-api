@@ -1,11 +1,11 @@
-# Render Blueprint: one free web service and one free PostgreSQL database.
-# In the Render dashboard: New > Blueprint > this repository. Render reads this file.
+
+# Render Blueprint: connect to existing PostgreSQL database.
 services:
   - type: web
-    name: shinobi-quiz-battle-api
+    name: shinobi-quiz-battle-api-render
     runtime: node
     plan: free
-    region: singapore
+    region: virginia
     branch: main
     buildCommand: npm ci
     startCommand: npm run start:render
@@ -14,14 +14,11 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: shinobi-quiz-battle-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 1h
-      # Asked for once, when you create the Blueprint. Never written in this file.
       - key: HUB_API_KEY
         sync: false
       - key: CORS_ORIGINS
@@ -30,10 +27,3 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-
-databases:
-  - name: shinobi-quiz-battle-db
-    plan: free
-    region: singapore
-    databaseName: shinobi_quiz_battle
-    ipAllowList: []          # only services inside Render may connect
