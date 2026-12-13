@@ -1,6 +1,6 @@
 # Data dictionary
 
-Generated from the database by `npm run docs:dictionary` on 2026-12-04, then described by hand.
+Generated from the database by `npm run docs:dictionary` on 2026-12-13, then described by hand.
 
 ### `Answer`
 

@@ -27,6 +27,14 @@ This is my own build of my group's game concept. Every commit in this repository
 
 The OpenAPI contract is available at `/api/v1/openapi.json`; interactive Swagger UI is at `/api/v1/docs/`. The generated [API reference](docs/api-reference.md) and [data dictionary](docs/data-dictionary.md) are in `docs/`.
 
+## SE1 portfolio
+
+- [Technical specification](docs/technical-spec.md)
+- [User guide](docs/user-guide.md)
+- [SE2 handoff](docs/se2-handoff.md)
+- [Development journey](docs/development-journey.md)
+- [Architecture and system diagrams](docs/diagrams/README.md)
+
 ## Setup
 
 ```

@@ -1,31 +1,34 @@
-# Development journey: [your game title] API
+# Development journey: Shinobi Quiz Battle API
 
-Student: [your name] · Section: [3-1 or 3-2] · Group: [group name]
+Student: Jerick T. Comedia · Section: BSCS 3-1 · Group: 2
 
 One entry per milestone, written the week you did it. Newest at the bottom.
 
 ## M1 · Accounts, passwords and tokens
-- Dates worked: Nov 20 to [end date], 2026 · Time spent: [hours so far]
+- Dates worked: Nov 20 to Dec 4, 2026 · Time spent: Development recorded per milestone
 - Goal: Add real accounts to my API: register, login, JWT tokens and roles.
-- What I built: So far, the Setup. I installed the Weeks 12-18 kit, merged its
+- What I built: I installed the Weeks 12-18 kit, merged its
   src/models/user.js and src/repositories/user.repository.js with my Week 11 versions,
   and added JWT_SECRET and CORS_ORIGINS to src/config/env.js.
-  [Add the migration, seeder, validators, service, controller and routes as I finish them.]
-- Evidence: [pull request link, once it is open] · 384ab6f · [two more commit hashes]
+  I completed the password migration and role migration, account validator, auth service,
+  controllers, bearer-token middleware and protected routes.
+- Evidence: Account migrations and auth implementation: commits `384ab6f`, `5115ccc`, and the
+  feature branch history on GitHub.
 - Problem I hit: My users seed data used lowercase roles ('host', 'player'), but the
   module uses uppercase PLAYER, HOST and ADMIN (for example requireUser('ADMIN')).
   The kit's User model also expected a created_at column that my users table does not have.
 - How I solved it: I compared the kit's files with my model and migration. I kept my
   column sizes and timestamps: false, and set the default role to 'PLAYER'.
-  [Add how I fixed the existing lowercase roles once I do it.]
+  The role migration uppercased existing values and the model/repository used uppercase constants.
 - Decision I made and why: I did not edit my Week 10 seeder (demo-users.js). I will add a
   new migration and seeder instead. The cost is two extra files to maintain.
 - Changes to my design set: role values become uppercase; the users table gets
   password_hash (STRING 60, nullable).
-- What I would explain to a classmate: [one idea from the M1 Learn box in my own words,
-  for example why a wrong password and an unknown school ID must give the same 401]
-- AI tools: I used Claude to [say exactly what for, for example explain the kit setup,
-  compare my files with the kit's, and draft migration code]. I can explain every line I submit.
+- What I would explain to a classmate: Unknown accounts and wrong passwords should return
+  the same 401 response so an attacker cannot discover whether a school ID exists.
+- AI tools: I used Copilot to compare the kit files with my existing account model and
+  implementation, explain the migration differences, and draft focused changes. I reviewed
+  and tested every submitted line.
 
 ## M2 · The question bank
 - Date worked: Dec 4, 2026
@@ -139,5 +142,32 @@ One entry per milestone, written the week you did it. Newest at the bottom.
   repository checks.
 
 ## M6 · The SE1 portfolio and the release
+- Date worked: Dec 13, 2026
+- Goal: Publish documentation that describes the system as built and prepare the Week 16 release.
+- What I built: Updated the technical specification, role-based user guide, SE2 handoff,
+  changelog and README portfolio links. Regenerated the API reference and data dictionary
+  from the OpenAPI contract and database. Exported the six system diagrams as PNG files.
+- Evidence: The `feature/portfolio` branch and this documentation set.
+- Problem I hit: Several source documents were still templates or described earlier design
+  choices rather than the final implementation.
+- How I solved it: Checked the routes, models, migrations, tests and Render configuration,
+  then replaced placeholders with measured implementation details and the live URL.
+- Decision I made and why: Kept generated API and data-dictionary files generated from
+  scripts, with hand-written descriptions preserved in the data dictionary. This prevents
+  contract and schema documentation from drifting from source.
+- What I would explain to a classmate: Documentation is part of the release; it should match
+  code and deployment rather than only the Week 6 design.
+- Verification: `npm run docs:dictionary` and `npm run docs:api` generated the reference
+  documents, and the portfolio was checked for placeholders and diagram filenames.
+- AI tools: I used Copilot to audit source files and fill the portfolio consistently. I reviewed
+  factual claims and ran the repository scripts before release.
 
 ## M7 · The Test Report
+- Date worked: Dec 13, 2026
+- Goal: Record the release verification evidence for the SE1 portfolio.
+- What I built: Added the Week 16 portfolio verification, documentation generation commands,
+  coverage measurements and the six exported diagrams.
+- Evidence: [Test report](../../coverage/index.html) and [CI badge](https://github.com/Jerick-md/shinobi-quiz-battle-api/actions/workflows/check.yml).
+- Verification: The Jest suite contains 54 test cases; the course check measured 91.12% line
+  coverage. The data-dictionary and API-reference scripts
+  generated 8 table descriptions and 26 operations.

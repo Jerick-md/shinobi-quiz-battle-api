@@ -42,12 +42,14 @@ Foreign keys keep sessions, players, answers, and rewards attached to their pare
 | The Hub | `/results` requires the shared `X-Hub-Key`, separate from user login. |
 
 ## 5. Quality
+Jest and Supertest contain 54 test cases across 9 test files: unit tests cover authentication, gameplay, results and database configuration, while HTTP tests cover accounts, question sets, gameplay, documentation and the Hub contract. The course check measured 91.12% line coverage.
 
-Jest and Supertest cover HTTP behavior and unit-level service behavior. Postman exercises 84 ordered requests, including registration, authorization, two-player gameplay, server-timed answers, question progression, leaderboard, and session completion. `npm run check` runs the course scorecard and collection.
+Postman contains the ordered full-game workflow and API collection. It covers registration, login, authorization, question-set authoring, two-player joining, server-timed answers, question progression, leaderboards, session completion and Hub results. `npm run test:coverage` regenerates the coverage report; `npm run check` rebuilds and verifies the database, starts the API, calls the Hub contract, and runs the course scorecard.
 
 ## 6. Deployment
+The repository includes a Render Blueprint in `render.yaml` for a Node web service and PostgreSQL database. Production runs at `https://shinobi-quiz-battle-api.onrender.com/api/v1`, with Swagger at `https://shinobi-quiz-battle-api.onrender.com/api/v1/docs/`. The start command runs migrations and creates the configured administrator before listening.
 
-The repository includes a Render Blueprint in `render.yaml` for a Node web service and PostgreSQL database. The service must run migrations before serving traffic, set `HUB_API_KEY`, `JWT_SECRET`, and `CORS_ORIGINS`, and use the deployment's public `/api/v1` URL. The live address is recorded in the README after deployment.
+Deployment must set `HUB_API_KEY`, `JWT_SECRET`, `CORS_ORIGINS`, `ADMIN_SCHOOL_ID`, and `ADMIN_PASSWORD`. Database credentials come from `DATABASE_URL`; demo seed data is not loaded in production. Uploaded cover images use ephemeral local disk, and the free database and web service have provider restarts and sleep limits.
 
 ## 7. Decisions and their reasons
 
@@ -58,3 +60,7 @@ The repository includes a Render Blueprint in `render.yaml` for a Node web servi
 | Identify choices by their 1-based position in the question | The existing ordered options array already gives each choice a stable position for that question. | Adding a separate choices table solely for gameplay IDs. |
 | Use bearer JWTs for accounts | Requests identify the account without trusting a caller-supplied user ID. | The legacy `X-Demo-User` header. |
 | Derive completion from submitted answers | Completion remains consistent with the number of questions in the session. | A client-controlled completion flag. |
+| Use PostgreSQL transactions and row locks for gameplay | Prevent lost score updates and duplicate answers when requests arrive concurrently. | Unlocked read-then-write operations; the accepted cost is more database round trips and rollback handling. |
+| Keep answer options in a PostgreSQL array | The options stay ordered and no separate choices table or join is needed. | A normalized choices table; the accepted cost is weaker per-choice SQL constraints and positional API identifiers. |
+| Use CORS allow-listing and Helmet in Express | Browser clients are restricted to configured origins and receive baseline security headers. | Permissive `*` CORS or no security middleware; the accepted cost is an explicit origin configuration step for each frontend. |
+| Use local file storage for cover uploads | Implementation stays small and the upload endpoint works on a single service instance. | Object storage or a CDN; the accepted cost is losing files on ephemeral Render disks and limited multi-instance consistency. |
